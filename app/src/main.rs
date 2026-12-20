@@ -128,6 +128,17 @@ fn main() {
             let host = Arc::new(TauriHost { app: app.handle().clone() });
             let backend = Backend::new(root.clone(), host).map_err(|e| e.message)?;
             app.manage(backend);
+            // Dev/test hook: CRAFTBERT_E2E=<file.js> is evaluated in the page after start
+            // (end-to-end tests drive the real UI modules + IPC; see scripts/e2e.js).
+            if let Some(script) = std::env::var_os("CRAFTBERT_E2E").and_then(|p| std::fs::read_to_string(p).ok()) {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    if let Some(w) = handle.get_webview_window("main") {
+                        let _ = w.eval(&script);
+                    }
+                });
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -194,6 +205,7 @@ fn main() {
             commands::plugin_set_enabled,
             commands::plugin_storage_get,
             commands::plugin_storage_set,
+            commands::dev_log,
         ])
         .run(tauri::generate_context!())
         .expect("error while running craftbert");

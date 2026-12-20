@@ -81,7 +81,8 @@ PluginInfo  = { id, manifest: { id, name, version, author, description, entry, a
 | `open_url` | `url` | `null` | system browser (tauri-plugin-opener) |
 | `open_path` | `path` | `null` | file manager / editor |
 | `pick_file` | `filters: {name, extensions[]}[]` | `string\|null` | native file dialog |
-| `save_file` | `name, content` | `{ path }` | save dialog, writes text |
+| `save_file` | `name, content` | `{ path }` | save dialog, writes text (cancel → `cancelled`) |
+| `file_read_text` | `path` | `string` | Tauri only: text of a dropped `.json` file (≤ 4 MB), for layout/recipe drops |
 
 ### Instances (cb-core)
 
@@ -139,6 +140,10 @@ e.g. "Vor Installation: Iris Shaders").
 | `recipe_export` | `instanceId` | `{ name, content }` or `{ path }` (recipe JSON: `format: "craftbert-recipe/1"`) |
 | `recipe_import` | `source: { path } \| { content, name }` | `{ job_id, instance }` |
 
+Recipe format `craftbert-recipe/1`: see the module doc of `app/src/recipe.rs` (instance settings,
+mods with source/project/version ids, text files of `config/`). Only mods with a source are rebuilt;
+the job ends with error code `manual_download` listing the files without source.
+
 ### Jobs
 
 | Command | Args | Returns |
@@ -190,13 +195,27 @@ e.g. "Vor Installation: Iris Shaders").
 |---|---|
 | `job_progress` | `Job` (emit at most ~5×/s per job, and once on every state change) |
 | `instance_state` | `{ id, status }` |
-| `instance_exit` | `{ id, code, crashed: boolean, session_s }` (playtime already added) |
+| `instance_exit` | `{ id, code, crashed: boolean, session_s, analysis: CrashAnalysis\|null }` (playtime already added; `analysis` set when crashed) |
 | `instances_changed` | `{}` (list changed: create/clone/delete/import/update) |
 | `log_line` | `LogLine` (stdout/stderr of the game, parsed log4j level/thread when possible) |
 | `mods_changed` | `{ instance_id, installed?: string[] }` (`installed` = titles, triggers plugin hook `modInstalled`) |
 | `auth_status` | `{ flow_id, state: "pending"\|"done"\|"error", step?: "waiting"\|"xbox"\|"xsts"\|"minecraft"\|"profile", account?: Account, message? }` |
 | `accounts_changed` | `{}` |
 | `tauri://drag-drop` | Tauri built-in, `{ paths: string[] }`: modpacks (.mrpack/.zip), layouts and recipes (.json) |
+
+## Implementation notes (app/)
+
+- `mods_resolve` adds `plan_id` to the plan; pass the plan object back unchanged to `mods_apply`
+  (unknown/expired ids are resolved again).
+- `sets_save` accepts `{ name, items: SetItem[] }`, `{ name, instance_id }` (the user-picked mods of
+  an instance) or `{ id, name, mods: titles }` (keeps the listed members). Instances that use the
+  set get an apply job ("updates follow"). `sets_list` items also carry `items` and `description`.
+- Job `error` codes besides the generic ones: `manual_download` (modpack/recipe imported, but some
+  files must be fetched by hand; the message lists them).
+- Settings also hold `game_wrapper` (command prefix for the game's java, e.g. `strat void`) and
+  `plugins_disabled` (not sent to the UI).
+- Plugins: `entry_url` = `cbplugin://localhost/<id>/<entry>` (custom protocol, served from
+  `<data>/plugins/`, `Content-Type: text/javascript`, CORS `*`).
 
 ## Notes for the Tauri wiring
 

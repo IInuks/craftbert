@@ -277,6 +277,15 @@ pub async fn layout_delete(b: B<'_>, id: String) -> ApiResult<()> {
     b.layouts().delete(&id)
 }
 
+// ---------------------------------------------------------------- dev
+
+/// Writes a line from the page into the app log (used by the CRAFTBERT_E2E test hook).
+#[tauri::command]
+pub async fn dev_log(msg: String) -> ApiResult<()> {
+    tracing::info!(target: "craftbert::page", "{msg}");
+    Ok(())
+}
+
 // ---------------------------------------------------------------- plugins
 
 #[tauri::command]

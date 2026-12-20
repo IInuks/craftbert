@@ -44,6 +44,11 @@ pub struct Settings {
     pub motion: String,
     #[serde(default)]
     pub close_on_launch: bool,
+    /// Command prefix for the game's java process, e.g. `strat void` on Bedrock Linux
+    /// (the GPU driver lives in another stratum than webkit2gtk). Empty → env
+    /// `CRAFTBERT_GAME_WRAPPER`, else none.
+    #[serde(default)]
+    pub game_wrapper: String,
     /// Plugin ids switched off in the settings dialog.
     #[serde(default)]
     pub plugins_disabled: Vec<String>,
@@ -106,6 +111,11 @@ impl Settings {
 
     pub fn curseforge_key(&self) -> Option<String> {
         Some(self.curseforge_key.trim().to_string()).filter(|k| !k.is_empty())
+    }
+    pub fn game_wrapper(&self) -> Option<String> {
+        Some(self.game_wrapper.trim().to_string())
+            .filter(|w| !w.is_empty())
+            .or_else(|| std::env::var("CRAFTBERT_GAME_WRAPPER").ok().map(|w| w.trim().to_string()).filter(|w| !w.is_empty()))
     }
     pub fn client_id(&self) -> Option<String> {
         Some(self.msa_client_id.trim().to_string()).filter(|k| !k.is_empty())
