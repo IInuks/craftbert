@@ -67,6 +67,7 @@ export const api = {
   openPath: (path) => call('open_path', { path }),
   pickFile: (filters) => call('pick_file', { filters }),
   saveFile: (name, content) => call('save_file', { name, content }),
+  fileReadText: (path) => call('file_read_text', { path }), // Tauri only: dropped .json files
 
   // instances
   instanceList: () => call('instance_list'),

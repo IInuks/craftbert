@@ -125,6 +125,12 @@ export function fmt(str, vars = {}) {
 
 /** Download a text blob as a file (browser side of export). */
 export function downloadText(name, text, type = 'application/json') {
+  // Tauri: the webview has no download manager → native save dialog via the backend.
+  const T = window.__TAURI__;
+  if (T?.core) {
+    T.core.invoke('save_file', { name, content: text }).catch((e) => { if (e?.code !== 'cancelled') console.error('save_file', e); });
+    return;
+  }
   const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   document.body.append(a);
   a.click();

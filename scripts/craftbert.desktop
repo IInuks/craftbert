@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=craftbert
+GenericName=Minecraft-Launcher
+Comment=Minecraft Java starten, Mods und Modpacks verwalten
+Exec=/home/vifim/craftbert/scripts/craftbert.sh
+Icon=/home/vifim/craftbert/app/icons/icon.png
+Terminal=false
+Categories=Game;
+Keywords=Minecraft;Launcher;Mods;
+StartupWMClass=craftbert

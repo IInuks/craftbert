@@ -13,7 +13,7 @@ import { initPalette, openPalette } from './palette.js';
 import { initActions, startInstance, stopInstance } from './actions.js';
 import { loadPlugins } from './plugins.js';
 import { openCreateDialog, openSettingsDialog, openKeysDialog, importModpack } from './dialogs.js';
-import { toast } from './ui.js';
+import { toast, toastError } from './ui.js';
 import { icon } from './icons.js';
 
 import instances from './panels/instances.js';
@@ -119,14 +119,25 @@ function bindKeys() {
 
 function bindDrop() {
   onFileDrop(({ paths, files }) => {
-    if (document.querySelector('dialog[open]')) return; // dialogs handle their own drop zones
+    // In the browser, dialogs handle their own drop zones. In Tauri the window gets every
+    // file drop (HTML5 file drops never reach the page), so drops are handled here always.
+    if (!paths?.length && document.querySelector('dialog[open]')) return;
     const items = paths?.length ? paths.map((p) => ({ path: p })) : (files || []).map((f) => ({ name: f.name }));
     for (const src of items) {
       const n = src.path || src.name;
-      if (/\.json$/i.test(n) && files) {
-        files.find((f) => f.name === n)?.text().then((t) => {
-          try { const o = JSON.parse(t); if (o.format?.startsWith('craftbert-layout')) importLayout(t); else if (o.format?.startsWith('craftbert-recipe')) api.recipeImport({ content: t, name: n }); } catch { /* ignore */ }
-        });
+      if (/\.json$/i.test(n)) {
+        const text = src.path
+          ? api.fileReadText(src.path)
+          : files?.find((f) => f.name === n)?.text();
+        Promise.resolve(text).then((t) => {
+          if (!t) return;
+          try {
+            const o = JSON.parse(t);
+            const name = n.split('/').pop();
+            if (o.format?.startsWith('craftbert-layout')) importLayout(t);
+            else if (o.format?.startsWith('craftbert-recipe')) api.recipeImport({ content: t, name }).then((r) => select(r.instance.id)).catch(toastError);
+          } catch { /* not JSON */ }
+        }).catch(toastError);
       } else importModpack(src);
     }
   });
