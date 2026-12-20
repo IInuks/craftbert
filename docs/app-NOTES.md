@@ -124,6 +124,26 @@ instances/<id>/minecraft/logs/launcher-output.log   raw stdout/stderr of the las
   Detail dialog of Mod Menu / Sodium: 5 / 7 gallery images loaded. The script logs `SHOT <name>`
   and waits 3 s so an outside `grim` can take screenshots.
 
+## Theme switch froze the window (fixed 2026-12-20)
+
+Cause: `theme.js` cross-faded themes with `document.startViewTransition`. In WebKitGTK 2.54
+with `WEBKIT_DISABLE_DMABUF_RENDERER=1` (our default, see above) any view transition – even one
+with an empty callback – crashes the WebKitWebProcess. The UI process keeps the last frame, so
+the window looks hung and only a restart helped (with the DMA-BUF renderer on, the same
+transition works). Reproduced in the real app: first theme switch → WebKitWebProcess gone, no
+more JS.
+
+Fix: (1) the UI no longer uses View Transitions; `crossFade()` fades a fixed veil in the old
+board color in, applies the theme, fades it out (latest switch wins while a fade runs).
+(2) Safety net in `main.rs`: on `web-process-terminated` the page is reloaded (≤ 3 times per
+minute) and an error is logged, so a renderer crash never leaves a dead window again.
+Also: the theme follows a change of the selected instance's `look` without reselecting.
+
+Checked in the real app (debug build, scratch data root, headless `wirbel --headless`):
+switching via palette, Lackierer chips (incl. rapid clicks + live draft edits), per-instance
+looks, then 60 mixed switches 25–145 ms apart: web process alive, no veil left, CPU back to 0 %.
+Headless Chromium `--screenshot --virtual-time-budget` now also finishes for Lochblech.
+
 ## Open points
 
 - Not tested live: Microsoft login (no client id yet), CurseForge (no key), modpack import/export

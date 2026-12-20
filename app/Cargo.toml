@@ -31,3 +31,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# same version wry uses; only for the web-process-crash watchdog in main.rs
+webkit2gtk = "3"

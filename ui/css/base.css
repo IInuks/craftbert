@@ -26,6 +26,9 @@
 :root[data-motion="none"] { --dur: 0ms; }
 :root[data-motion="none"] *, :root[data-motion="none"] *::before, :root[data-motion="none"] *::after { animation: none !important; transition: none !important; }
 
+/* theme switch cross-fade (theme.js crossFade; no View Transitions, they crash WebKitGTK) */
+.theme-veil { position: fixed; inset: 0; z-index: 2147483647; opacity: 0; pointer-events: none; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {

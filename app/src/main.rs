@@ -101,6 +101,31 @@ impl Host for TauriHost {
     }
 }
 
+/// WebKitGTK runs the page in a separate WebKitWebProcess. If that process dies (renderer
+/// bug, OOM) the window keeps its last frame and never repaints – it looks frozen and only a
+/// restart helped. Reload the page instead (at most 3 times a minute, so a page that crashes
+/// on load does not loop forever). The UI restores its state from ui-state.json.
+#[cfg(target_os = "linux")]
+fn reload_on_web_process_crash(w: &tauri::WebviewWindow) {
+    let _ = w.with_webview(|wv| {
+        use std::cell::RefCell;
+        use std::time::{Duration, Instant};
+        use webkit2gtk::WebViewExt;
+        let recent: RefCell<Vec<Instant>> = RefCell::new(Vec::new());
+        wv.inner().connect_web_process_terminated(move |view, reason| {
+            let mut r = recent.borrow_mut();
+            r.retain(|t| t.elapsed() < Duration::from_secs(60));
+            r.push(Instant::now());
+            if r.len() <= 3 {
+                tracing::error!("WebKit web process terminated ({reason:?}), reloading the page");
+                view.reload();
+            } else {
+                tracing::error!("WebKit web process terminated ({reason:?}) again, giving up reloading");
+            }
+        });
+    });
+}
+
 fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -128,6 +153,10 @@ fn main() {
             let host = Arc::new(TauriHost { app: app.handle().clone() });
             let backend = Backend::new(root.clone(), host).map_err(|e| e.message)?;
             app.manage(backend);
+            #[cfg(target_os = "linux")]
+            if let Some(w) = app.get_webview_window("main") {
+                reload_on_web_process_crash(&w);
+            }
             // Dev/test hook: CRAFTBERT_E2E=<file.js> is evaluated in the page after start
             // (end-to-end tests drive the real UI modules + IPC; see scripts/e2e.js).
             if let Some(script) = std::env::var_os("CRAFTBERT_E2E").and_then(|p| std::fs::read_to_string(p).ok()) {
