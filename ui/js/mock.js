@@ -230,7 +230,13 @@ export function createMock() {
       if (!r) { clearInterval(t); return; }
       if (i < lines.length) { const [lv, th, tx] = lines[i++]; logLine(inst.id, lv, th, tx); return; }
       if (crash) { clearInterval(t); exit(inst, -1, true); return; }
-      if (Math.random() < 0.25) logLine(inst.id, 'INFO', 'Server thread', ['Saving chunks for level ServerLevel[Lochbrett-Welt]', 'Steve_Werkt hat den Fortschritt [Steinzeit] erzielt', 'Autosave fertig'][Math.floor(Math.random() * 3)]);
+      if (Math.random() < 0.2) {
+        const idle = [['Server thread', 'Saving chunks for level ServerLevel[Lochbrett-Welt]'], ['Server thread', 'ThreadedAnvilChunkStorage: All dimensions are saved'],
+          ['Server thread', `${acc.name} hat den Fortschritt [Steinzeit] erzielt`], ['Render thread', 'Reloading ResourceManager: vanilla, fabric'],
+          ['Server thread', "Can't keep up! Is the server overloaded? Running 2043ms or 40 ticks behind"], ['Render thread', 'Narrator library successfully loaded']];
+        const [th, tx] = idle[Math.floor(Math.random() * idle.length)];
+        logLine(inst.id, tx.startsWith("Can't") ? 'WARN' : 'INFO', th, tx);
+      }
     }, 350);
   }
 

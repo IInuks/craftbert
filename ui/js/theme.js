@@ -83,8 +83,13 @@ export function applyEffective(force) {
   if (!force && current && current.id === t.id && !draft) return;
   const swap = () => apply(t);
   const motion = motionLevel(t);
-  if (current && current.id !== t.id && document.startViewTransition && motion !== 'none') document.startViewTransition(swap);
-  else swap();
+  if (current && current.id !== t.id && document.startViewTransition && motion !== 'none') {
+    // the callback can be deferred while nothing renders (hidden window): fall back after 300 ms
+    let done = false;
+    const once = () => { if (!done) { done = true; swap(); } };
+    document.startViewTransition(once);
+    setTimeout(once, 300);
+  } else swap();
 }
 
 export function motionLevel(t = current) {

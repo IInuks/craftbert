@@ -84,7 +84,7 @@ kbd {
 .layout-switch label { font-size: 12px; opacity: .8; }
 
 /* ============================================================ the board */
-.board-wrap { position: absolute; inset: var(--strip-h) 0 0 0; overflow: auto; overscroll-behavior: contain; }
+.board-wrap { position: absolute; inset: var(--strip-h) 0 0 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .board {
   position: relative; min-height: 100%;
   background-color: var(--c-board);
@@ -275,6 +275,9 @@ kbd {
 .start.running { background: var(--c-ink); color: var(--c-plate); box-shadow: none; }
 .start.busy { opacity: .75; cursor: progress; }
 .start.compact { height: 28px; padding: 0 9px; }
+/* in lists only the selected instance gets the loud button */
+.inst:not([aria-selected="true"]) .start:not(.running):not(.busy) { background: transparent; color: var(--c-ink); box-shadow: inset 0 0 0 1.5px var(--c-line); }
+.inst:not([aria-selected="true"]) .start:not(.running):not(.busy):hover { box-shadow: inset 0 0 0 1.5px var(--c-ink); }
 
 input[type="text"], input[type="search"], input[type="number"], input[type="password"], input:not([type]), select, textarea {
   background: var(--c-plate-alt); border: 1px solid var(--c-line); border-radius: var(--r-ctl); padding: 4px 8px; min-height: 30px;
@@ -354,6 +357,7 @@ input.switch:checked::after { translate: 14px 0; }
 
 /* ============================================================ detail panel */
 .detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.detail-head .grow { flex: 1 1 14ch; }
 .detail-head h3 { margin: 0; font-family: var(--f-title); font-variation-settings: "wdth" var(--title-wdth); font-size: 20px; line-height: 1.15; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 12.5px; }
 .facts div { display: flex; gap: 5px; } .facts dt { color: var(--c-ink-soft); } .facts dd { margin: 0; font-weight: 600; }

@@ -177,6 +177,12 @@ export function fuzzy(query, text) {
   if (!query) return { score: 0, idx: [] };
   const q = query.toLowerCase();
   const t = text.toLowerCase();
+  const sub = t.indexOf(q);
+  if (sub >= 0) {
+    // contiguous hit beats any scattered one; word starts rank higher
+    const start = sub === 0 || /[\s:/\-_.„]/.test(t[sub - 1]);
+    return { score: 100 + (start ? 30 : 0) - sub * 0.2, idx: [...q].map((_, i) => sub + i) };
+  }
   let ti = 0, score = 0, last = -2;
   const idx = [];
   for (const ch of q) {

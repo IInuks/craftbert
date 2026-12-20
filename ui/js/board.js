@@ -36,7 +36,13 @@ export async function initBoard() {
   active = structuredClone(layouts.find((l) => l.id === ui.layout) || layouts[0]);
 
   layoutSelect.addEventListener('change', () => switchLayout(layoutSelect.value));
-  new ResizeObserver(debounce(() => render(), 60)).observe(wrap);
+  let lastW = 0;
+  new ResizeObserver(debounce(() => {
+    // only width matters; ignoring height changes avoids a scrollbar feedback loop
+    if (Math.abs(wrap.clientWidth - lastW) < 2) return;
+    lastW = wrap.clientWidth;
+    render();
+  }, 60)).observe(wrap);
   bus.on('panels_changed', () => { render(); renderDrawer(); });
   bus.on('theme_applied', () => render());
   board.addEventListener('keydown', onBoardKey);
@@ -156,6 +162,35 @@ function computeDisplay(panels) {
   }
   resolve(list, null);
   return new Map(list.map((p) => [p.type, p]));
+}
+
+/**
+ * After a move/resize: `first` keeps its new place; every panel it now covers moves to the
+ * nearest free spot (by peg distance), so a drop never shoves half the board out of view.
+ */
+function settle(list, first) {
+  const placed = [first];
+  for (const p of list.filter((q) => q !== first).sort(byReading)) {
+    if (placed.some((q) => overlap(p, q))) {
+      const spot = nearestFree(p, placed);
+      p.x = spot.x; p.y = spot.y;
+    }
+    placed.push(p);
+  }
+}
+
+function nearestFree(p, placed) {
+  let best = null, bestD = Infinity;
+  for (let y = Math.max(0, p.y - 12); y < p.y + 60; y++) {
+    if (Math.abs(y - p.y) >= bestD) { if (y > p.y) break; else continue; }
+    for (let x = 0; x + p.w <= cols; x++) {
+      const d = Math.abs(x - p.x) + Math.abs(y - p.y) * 1.2;
+      if (d >= bestD) continue;
+      const r = { x, y, w: p.w, h: p.h };
+      if (!placed.some((q) => overlap(r, q))) { best = r; bestD = d; }
+    }
+  }
+  return best || { x: p.x, y: Math.max(...placed.map((q) => q.y + q.h)) };
 }
 
 /** Push panels down until nothing overlaps. `first` keeps its place. */
@@ -327,7 +362,7 @@ export function hangUp(type, { focus = true } = {}) {
     const p = { type, ...spot };
     active.panels.push(p);
     active.shadows = (active.shadows || []).filter((s) => s.type !== type);
-    resolve(active.panels, p);
+    settle(active.panels, p);
     persist();
     render();
     renderDrawer();
@@ -451,7 +486,7 @@ function place(type, rect) {
   commitDisplay();
   const p = active.panels.find((q) => q.type === type);
   Object.assign(p, { x: rect.x, y: rect.y, w: rect.w, h: rect.h });
-  resolve(active.panels, p);
+  settle(active.panels, p);
   active.shadows = (active.shadows || []).filter((s) => !active.panels.some((q) => overlap(q, s)));
   persist();
   render();
@@ -513,7 +548,7 @@ export function toggleDrawer(force) {
   const open = force ?? drawer.hidden;
   drawer.hidden = !open;
   document.getElementById('drawer-btn').setAttribute('aria-expanded', String(open));
-  if (open) { renderDrawer(); drawer.querySelector('button')?.focus(); }
+  if (open) { renderDrawer(); (drawer.querySelector('.drawer-item') || drawer.querySelector('button'))?.focus(); }
 }
 
 function updateDrawerCount() {
