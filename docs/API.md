@@ -52,6 +52,10 @@ Hit         = { key /* stable merge key */, title, author, description, download
 SearchFilter= { kind: "mod"|"resourcepack"|"shader"|"modpack"|"datapack",
                 sort: "downloads"|"relevance"|"updated", sources: string[] /* empty = all */,
                 mc_version: string|null, loader: string|null, offset: number, limit: number }
+ProjectInfo = { id, slug, source, title, author, description, body, body_format: "markdown"|"html",
+                icon_url|null, downloads, follows, categories, loaders, kind,
+                gallery: { url, full_url|null /* original upload, Modrinth */, title|null, description|null }[],
+                url, source_url|null, issues_url|null, wiki_url|null, license|null, mc_versions, updated, created }
 InstallPlan = { instance_id, project: { key, title, source: SourceRef, kind },
                 version: { id, name, file, size, mc_version, loader },
                 dependencies: { title, version, source, reason: "required", already_installed, size }[],
@@ -124,7 +128,8 @@ e.g. "Vor Installation: Iris Shaders").
 
 | Command | Args | Returns |
 |---|---|---|
-| `mods_search` | `query, filter: SearchFilter` | `{ hits: Hit[], total, sources_disabled: string[] }` (`["curseforge"]` without key) |
+| `mods_search` | `query, filter: SearchFilter` | `{ hits: Hit[], total, offset, limit, pages, sources_disabled: string[] }` (`["curseforge"]` without key). Empty `query` = browse (UI sorts by downloads). `pages` = ceil(biggest single-source total / limit), capped at 10 000 results; every source is asked for the same `offset..offset+limit` (limit ≤ 50) |
+| `mods_project` | `source, projectId` | `ProjectInfo` (detail view) |
 | `mods_resolve` | `instanceId, project: { key, source: SourceRef }` | `InstallPlan` |
 | `mods_apply` | `instanceId, plan: InstallPlan` | `{ job_id }` → `mods_changed` with `installed` when done |
 | `mods_installed` | `instanceId` | `InstalledMod[]` (from mods.lock.toml + hash lookup) |
@@ -206,7 +211,10 @@ the job ends with error code `manual_download` listing the files without source.
 ## Implementation notes (app/)
 
 - `mods_resolve` adds `plan_id` to the plan; pass the plan object back unchanged to `mods_apply`
-  (unknown/expired ids are resolved again).
+  (unknown/expired ids are resolved again). The plan already contains every *required* dependency,
+  transitively (cb-mods resolve); optional ones are left out. The UI installs without a
+  confirmation dialog: resolve → (conflicts non-empty? toast, stop) → apply right away. `conflicts`
+  also carries missing required dependencies and CurseForge files that need a manual download.
 - `sets_save` accepts `{ name, items: SetItem[] }`, `{ name, instance_id }` (the user-picked mods of
   an instance) or `{ id, name, mods: titles }` (keeps the listed members). Instances that use the
   set get an apply job ("updates follow"). `sets_list` items also carry `items` and `description`.

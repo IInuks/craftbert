@@ -579,6 +579,7 @@ impl CfMod {
                 .into_iter()
                 .map(|s| GalleryImage {
                     url: s.url,
+                    full_url: None,
                     title: s.title,
                     description: s.description,
                 })

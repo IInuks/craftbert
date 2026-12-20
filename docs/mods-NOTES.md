@@ -35,7 +35,8 @@ Before `apply`/updates the app should take a cb-core time-capsule snapshot (cb-m
   `Retry-After` / `X-Ratelimit-Reset`, slows down when `X-Ratelimit-Remaining < 5`.
 
 ### Search, details, versions
-- `mods.search(&SearchQuery { query, filter: SearchFilter { mc_version, loader, kind, categories, sort }, offset, limit }) -> SearchPage { hits, total, offset, limit, errors }`
+- `mods.search(&SearchQuery { query, filter: SearchFilter { mc_version, loader, kind, categories, sort }, offset, limit }) -> SearchPage { hits, total, max_source_total, offset, limit, errors }`
+  (`max_source_total` = biggest total of one source: number of pages for the shared offset)
   - `Kind` = Mod | Resourcepack | Shader | Modpack | Datapack; `Sort` = Relevance | Downloads | Updated | New.
   - Paging: each source is asked for `offset..offset+limit` (limit ≤ 50, default 20); a page can
     hold up to 2×limit hits minus duplicates. `total` = sum of both totals.
@@ -44,6 +45,8 @@ Before `apply`/updates the app should take a cb-core time-capsule snapshot (cb-m
     downloads/follows summed, `sources` holds both (Modrinth first).
   - A failing source does not fail the search; its message is in `errors`.
 - `mods.project(source, id_or_slug) -> Project` (body markdown/HTML, gallery, links, license, author).
+  `GalleryImage { url, full_url, title, description }`: Modrinth `url` is a compressed copy,
+  `full_url` its `raw_url`; CurseForge `url` is already the full image (`full_url` None).
 - `mods.versions(source, project_id, &VersionFilter { mc_version, loader, kind }) -> Vec<Version>` newest first;
   `target.filter(kind)` builds the right filter (loader only for mods/modpacks; Quilt also accepts Fabric).
 - `mods.version(source, project_id, version_id)`, `mods.changelog(source, project_id, version_id)`.

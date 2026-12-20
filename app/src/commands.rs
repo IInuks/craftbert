@@ -144,6 +144,10 @@ pub async fn mods_search(b: B<'_>, query: Option<String>, filter: Option<UiFilte
     b.mods_search(query.as_deref().unwrap_or(""), filter.unwrap_or_default()).await
 }
 #[tauri::command]
+pub async fn mods_project(b: B<'_>, source: String, project_id: String) -> ApiResult<Value> {
+    b.mods_project(&source, &project_id).await
+}
+#[tauri::command]
 pub async fn mods_resolve(b: B<'_>, instance_id: String, project: UiProject) -> ApiResult<Value> {
     b.mods_resolve(&instance_id, project).await
 }

@@ -115,6 +115,15 @@ instances/<id>/minecraft/logs/launcher-output.log   raw stdout/stderr of the las
   playtime 36 s in instance.toml, sessions.json + stats updated. Without the wrapper the game
   exited with code 1 after "Setting user" (GL driver, see above) and was reported as crashed.
 
+- Mod browser in the real app (`CRAFTBERT_E2E=scripts/e2e-mods.js`, 2026-12-20): new Fabric 1.21.4
+  instance; empty search lists popular mods ("Seite 1 von 500", 20 rows, 20/20 icons from
+  cdn.modrinth.com loaded), page 2 has 20 other mods, back; one click on Mod Menu → no dialog,
+  button "Prüfe … → 0 % → 37 % → Installiert", toast "Mod Menu installiert (+ Text Placeholder
+  API, Fabric API)", lock has all three, snapshot "Vor Installation: Mod Menu". Plan for Inventory
+  Profiles Next lists Fabric Language Kotlin + libIPN (transitive) and Fabric API as present.
+  Detail dialog of Mod Menu / Sodium: 5 / 7 gallery images loaded. The script logs `SHOT <name>`
+  and waits 3 s so an outside `grim` can take screenshots.
+
 ## Open points
 
 - Not tested live: Microsoft login (no client id yet), CurseForge (no key), modpack import/export
