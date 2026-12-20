@@ -413,11 +413,11 @@ impl Library {
         match &self.downloads {
             Some(dl) => {
                 if let Some(a) = &dl.artifact {
-                    out.push(self.from_artifact(a, &coord, false, &exclude));
+                    out.push(self.resolve_artifact(a, &coord, false, &exclude));
                 }
                 if let (Some(cls), Some(map)) = (&native_cls, &dl.classifiers) {
                     if let Some(a) = map.get(cls) {
-                        out.push(self.from_artifact(a, &coord.with_classifier(cls), true, &exclude));
+                        out.push(self.resolve_artifact(a, &coord.with_classifier(cls), true, &exclude));
                     }
                 }
             }
@@ -442,7 +442,7 @@ impl Library {
         out
     }
 
-    fn from_artifact(&self, a: &Artifact, coord: &MavenCoord, native: bool, exclude: &[String]) -> ResolvedLib {
+    fn resolve_artifact(&self, a: &Artifact, coord: &MavenCoord, native: bool, exclude: &[String]) -> ResolvedLib {
         let path = a.path.clone().filter(|p| !p.is_empty()).unwrap_or_else(|| coord.path());
         ResolvedLib {
             name: self.name.clone(),
