@@ -1,0 +1,33 @@
+[package]
+name = "craftbert"
+version.workspace = true
+edition.workspace = true
+description = "craftbert – Minecraft Java launcher (Tauri app)"
+default-run = "craftbert"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cb-core = { path = "../crates/cb-core" }
+cb-mods = { path = "../crates/cb-mods" }
+cb-auth = { path = "../crates/cb-auth" }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+tokio = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true, features = ["v4"] }
+regex = { workspace = true }
+zip = { workspace = true }
+futures = { workspace = true }
+base64 = { workspace = true }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }

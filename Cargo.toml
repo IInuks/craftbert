@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/cb-core", "crates/cb-mods", "crates/cb-auth"]
-# app/ (Tauri) is added in phase 2; it needs webkit2gtk (strat arch).
+members = ["crates/cb-core", "crates/cb-mods", "crates/cb-auth", "app"]
+# app/ (Tauri) needs webkit2gtk-4.1 → build/test the workspace with `strat arch` (see docs/app-NOTES.md).
 
 [workspace.package]
 edition = "2021"
