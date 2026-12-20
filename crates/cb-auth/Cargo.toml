@@ -1,0 +1,6 @@
+[package]
+name = "cb-auth"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

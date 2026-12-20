@@ -1,0 +1,6 @@
+[package]
+name = "cb-mods"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
