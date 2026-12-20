@@ -3,7 +3,7 @@ import { h, clear, fmt, pickFileText } from './util.js';
 import { icon } from './icons.js';
 import { S } from './strings.js';
 import { api, isTauri } from './api.js';
-import { store, select, refreshInstances, refreshSettings } from './store.js';
+import { select, refreshInstances, refreshSettings } from './store.js';
 import { toast, toastError, openDialog } from './ui.js';
 import { loadedPlugins, PERMISSIONS } from './plugins.js';
 
@@ -207,4 +207,3 @@ export function openKeysDialog() {
   });
 }
 
-void store;

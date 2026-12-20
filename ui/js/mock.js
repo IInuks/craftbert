@@ -411,16 +411,15 @@ export function createMock() {
       };
     },
     mods_apply: ({ instanceId, plan }) => {
-      const inst = findInst(instanceId);
+      findInst(instanceId);
       snapshot(instanceId, `Vor Installation: ${plan.project.title}`);
       const job = startJob(`${plan.project.title} installieren`, instanceId, plan.total_size, 'bytes', ['Herunterladen', 'Prüfen (SHA-1)', 'Einbauen'], () => {
         const list = (db.mods[instanceId] ||= []);
         const add = (title, version, source) => list.push({ file: `${title.toLowerCase().replace(/\W+/g, '-')}-${version}.jar`, name: title, version, source, project_id: null, kind: plan.project.kind, enabled: true, set: null, update: null });
-        add(plan.project.title, plan.version.name.split(' ')[0] === plan.project.title ? '1.0.0' : '1.0.0', plan.project.source.source || 'modrinth');
+        add(plan.project.title, '1.0.0', plan.project.source.source || 'modrinth');
         plan.dependencies.filter((d) => !d.already_installed).forEach((d) => add(d.title, d.version, d.source));
         emit('mods_changed', { instance_id: instanceId, installed: [plan.project.title, ...plan.dependencies.filter((d) => !d.already_installed).map((d) => d.title)] });
         emit('instances_changed', {});
-        void inst;
       }, 3_500_000);
       return { job_id: job.id };
     },

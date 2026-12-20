@@ -118,3 +118,187 @@ Each theme is a token JSON (`ui/themes/*.json`), see section 4.
 See section 8 (filled in after screenshots).
 
 ---
+## 2. Frontend architecture
+
+```
+ui/
+  index.html            strip, board, drawer, toasts, live regions
+  css/base.css          everything visual; only theme custom properties vary
+  fonts/                woff2 (OFL, licences next to them)
+  themes/               bundled theme JSON + index.json
+  plugins/              example plugins (in the real app they live in $DATA/plugins)
+  js/
+    api.js              ONLY backend door: Tauri invoke/listen or mock
+    mock.js             in-memory implementation of docs/API.md (+ localStorage for UI data)
+    strings.js          every German string
+    store.js            tiny reactive store + UI bus, wires backend events
+    theme.js            tokens -> CSS custom properties, generated peg/texture SVG, look switching
+    board.js            pegboard: geometry, drag/resize/keyboard, shadows, drawer, layouts
+    layouts.js          built-in layouts + import validation
+    registry.js         panel + command registries (built-ins and plugins)
+    palette.js          Ctrl+K fuzzy command palette
+    plugins.js          plugin loader, permission-gated API, hooks
+    actions.js          start/stop flow: pre-launch check -> beforeLaunch hooks -> launch; crash handling
+    dialogs.js          new instance / modpack import, Ableger, settings, keyboard help
+    ui.js               dialogs (<dialog>), toasts, confirm/prompt, announcer
+    util.js             h() DOM helper, formatting (de-DE), fuzzy match, mini TOML parser
+    icons.js            16px line icons + instance sigils (symmetric 5x5 pixel marks)
+    panels/             instances, detail (mods/time capsule/settings), browser, misc
+                        (downloads, console, account, news, stats), paint (theme editor)
+```
+
+No framework, no build: ES modules straight from disk. Panels render with `h()` and re-render
+their own body on store changes; inputs that the user types into are kept outside re-rendered
+regions.
+
+### Demo / screenshot hash
+
+`index.html#theme=kork&layout=basteln&select=atm-ableger&demo=crash` — `demo` is one of
+`palette` (with `q=`), `drawer`, `create`, `settings`, `crash`, `start` (with `id=`), `paint`,
+`browser` (with `q=`), `login`, `keys`. Only used for screenshots and manual testing.
+
+## 3. The pegboard
+
+- Geometry is in **peg units**. A panel `{type, x, y, w, h}` covers columns `x … x+w-1`;
+  its plate's top edge runs through the hole centres of row `y`, two hooks sit in the holes
+  of columns `x+1` and `x+w-2`. Pixel size = units × the theme's `peg.spacing`, so a dense
+  theme (Lochblech, 22 px) shows more, a loose one (Kork, 32 px) less.
+- **Narrow windows:** if the layout is wider than the window, positions and widths are scaled
+  down proportionally (display only), then overlaps pushed down. Below 760 px the board turns into
+  **Stapel** mode: one column in reading order; arrow keys on a panel head reorder.
+- **Drag:** grab the head (title tape). The holes under the landing spot light up in the
+  signal color. On drop, every panel the moved one now covers goes to the *nearest free spot*
+  (peg distance), not blindly downwards. Resize with the corner grip.
+- **Keyboard:** focus a panel head (Tab or Alt+1…9). Arrows move one peg, Shift+arrows resize,
+  Delete takes it down, Enter jumps into the content, Esc inside a panel returns to its head.
+  Every move is announced through an `aria-live` region.
+- **Shadow board:** taking a panel down leaves its dashed outline in its tape color with the
+  panel icon. Click/Enter on the outline hangs it back exactly there. An outline disappears when
+  another panel is dropped over it, or with its small ×.
+- **Drawer** (Strg+J): all panels not on the board, including plugin panels. Click → hangs on
+  the shadow if there is one, else on the first free spot.
+
+### Layouts
+
+Stored by the backend as `layouts/<id>.json`:
+
+```json
+{ "format": "craftbert-layout/1", "id": "alltag", "name": "Alltag",
+  "panels":  [{ "type": "instances", "x": 1, "y": 1, "w": 15, "h": 17 }, …],
+  "shadows": [{ "type": "stats", "x": 38, "y": 18, "w": 15, "h": 12 }] }
+```
+
+Built-ins: **Alltag**, **Mod-Basteln**, **Kompakt**. Switch in the strip or the palette;
+save as / rename / delete / export / import / reset via the palette ("Brett …"). Dropping a
+layout JSON on the window imports it. Plugin panels are referenced as `plugin:<id>/<panel>`
+and appear once the plugin is loaded.
+
+## 4. Theme tokens
+
+```jsonc
+{
+  "id": "werkstatt", "name": "Werkstatt", "author": "…", "description": "…",
+  "colors": {                       // all hex
+    "board", "boardInk", "hole", "plate", "plateAlt", "ink", "inkSoft", "line",
+    "accent", "accentInk", "focus", "danger", "ok", "warn", "screen", "screenInk", "hook"
+  },
+  "tapes": ["#c0392b", …],          // 9 label-tape colors, panel types index into it
+  "fonts": { "ui": "Archivo", "title": "Archivo", "mono": "Martian Mono",
+             "size": 14, "titleWidth": 125, "titleWeight": 700 },
+  "shape": { "radius": 4, "controlRadius": 3 },
+  "peg":   { "spacing": 28, "hole": 0.25, "style": "round|square|cross|none" },
+  "hook":  "peg|pin|bolt|tick",
+  "title": "tape|bar|hand|drafting",
+  "board": { "texture": "fibre|steel|cork|blueprint|none", "image": "url or data:", "imageOpacity": 0.5 },
+  "shadow": "hard|soft|none",
+  "blur": 0,                        // px backdrop blur behind plates
+  "plateOpacity": 1,                // < 1 together with blur = tracing paper
+  "tilt": 0,                        // degrees, each panel tilts by a stable factor in -1…1
+  "motion": "full|calm|none",       // the user's setting "none"/system reduced motion wins
+  "css": "/* extra CSS loaded after the theme */"
+}
+```
+
+Fonts available offline: Archivo (wdth 62–125), Martian Mono (wdth 75–112.5), Patrick Hand,
+Literata, Overpass, plus `system-ui`, `serif`, `monospace`.
+
+- **Lackierer** (paint shop panel): pick a theme, change any token, the whole app is the live
+  preview (plus a sample plate inside the panel). "Als neues Theme speichern" stores a user theme
+  (`theme_save`), user themes can be saved in place, deleted, exported and imported as JSON.
+- **Per-instance look:** an instance's `look` (theme id, set in its settings tab) takes over while
+  that instance is selected (cross-fade via View Transitions when motion is allowed). The global
+  setting "Instanzen dürfen ihr eigenes Aussehen mitbringen" turns this off.
+
+## 5. Plugins
+
+```
+plugins/<id>/plugin.toml
+plugins/<id>/plugin.js        ES module, exports activate(cb) (or default)
+```
+
+```toml
+id = "lagerfeuer"
+name = "Lagerfeuer"
+version = "0.1.0"
+author = "…"
+description = "…"
+entry = "plugin.js"
+api = "1"
+permissions = ["ui.panel", "ui.command", "ui.theme", "instances.read", "hooks.launch"]
+```
+
+The object passed to `activate(cb)`:
+
+| Member | Permission | What it does |
+|---|---|---|
+| `cb.registerPanel({ id, title, icon?, tape?, size?, min?, hint?, mount(body, ctx) → cleanup? })` | `ui.panel` | new panel type `plugin:<id>/<panelId>`, shows up in the drawer and palette |
+| `cb.showPanel(id)` | `ui.panel` | hang it up and focus it |
+| `cb.registerCommand({ id, title, keywords?, icon?, run })` | `ui.command` | palette entry |
+| `cb.registerTheme(tokens)` | `ui.theme` | theme id becomes `<pluginId>.<id>` |
+| `cb.on('beforeLaunch', fn({instance}))` | `hooks.launch` | return `{cancel: true, reason}` or `false` to stop the start; 3 s timeout |
+| `cb.on('afterExit', fn({instance, crashed, session_s}))` | `hooks.launch` | |
+| `cb.on('modInstalled', fn({instance_id, mods}))` | `hooks.mods` | |
+| `cb.instances.list() / selected() / subscribe(fn)` | `instances.read` | read-only copies |
+| `cb.launch(id)` | `instances.launch` | same flow as the start button (incl. checks and hooks) |
+| `cb.notify(text, kind?)` | `ui.notify` | toast, prefixed with the plugin name |
+| `cb.openUrl(url)` | `shell.open` | system browser |
+| `cb.storage.get(key?) / set(key, value)` | always | plugin's own JSON storage |
+| `cb.ui.h / icon / sigil` | always | DOM helpers so panels match the theme |
+| `cb.id`, `cb.manifest`, `cb.version` | always | |
+
+A call without the permission throws and shows a toast naming the missing permission.
+**Honest limit:** permissions gate the API object, but a plugin runs in the same webview and
+could reach `window` directly. This is a capability system for well-behaved plugins, not a
+sandbox. Settings list every plugin with its permissions in plain German and a switch to disable
+it. A real sandbox (iframe + postMessage per plugin) is possible later without changing the API.
+
+Examples: `ui/plugins/lagerfeuer` (panel with a pixel campfire that burns while an instance
+runs, a command, a theme "Glut") and `ui/plugins/startcheck` (beforeLaunch memory check that can
+cancel, afterExit session log in plugin storage, modInstalled notice, a command).
+
+## 6. Keyboard map
+
+| Keys | Action |
+|---|---|
+| Strg+K | command palette (instances, panels, layouts, themes, accounts, actions, mod search with the typed text) |
+| Strg+Eingabe | start the selected instance |
+| Strg+J | drawer |
+| Strg+N | new instance |
+| Strg+, | settings |
+| F1 | keyboard help |
+| Alt+1…9 | focus the n-th panel (reading order) |
+| on a panel head: arrows / Shift+arrows / Entf / Eingabe | move / resize / take down / enter |
+| in the instance list: ↑↓, Eingabe select, Strg+Eingabe start | |
+| tabs: ←→ | |
+
+## 7. Accessibility and motion
+
+- Visible focus everywhere (3 px ring in the theme's focus color).
+- `prefers-reduced-motion` or the setting "Keine Animationen" sets `data-motion="none"`: no
+  transitions, no view transitions, the campfire shows a still frame.
+- Dialogs are native `<dialog>` (focus trap, Esc). The palette is a combobox with
+  `aria-activedescendant`. Board moves and theme/layout switches are announced.
+- Status never by color alone: crash/running/not loaded have icons and words; source badges
+  differ in shape (Modrinth round, CurseForge square, unknown dashed).
+- Stats bars have a table toggle and tooltips.
+

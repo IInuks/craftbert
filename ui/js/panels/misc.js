@@ -1,5 +1,5 @@
 // Smaller panels: downloads, console, account, news, stats.
-import { h, clear, fmt, fmtBytes, fmtDuration, fmtAgo, fmtDate } from '../util.js';
+import { h, clear, fmt, fmtBytes, fmtDuration, fmtDate } from '../util.js';
 import { icon, sigil } from '../icons.js';
 import { S } from '../strings.js';
 import { api, on } from '../api.js';
@@ -264,7 +264,6 @@ export const stats = {
     };
     const off = on('instance_exit', load);
     load();
-    void fmtAgo;
     return off;
   },
 };
