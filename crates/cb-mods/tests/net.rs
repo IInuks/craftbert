@@ -176,3 +176,49 @@ async fn curseforge_search() {
     assert!(page.hits.iter().any(|h| h.sources.iter().any(|s| s.source == SourceId::CurseForge)));
     assert!(page.hits.iter().any(|h| h.sources.len() == 2), "expected a merged hit");
 }
+
+#[tokio::test]
+async fn mrpack_import_additive() {
+    if !net() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let m = mods();
+    let filter = VersionFilter { mc_version: Some("1.21.4".into()), loader: Some(LoaderKind::Fabric), kind: Some(Kind::Modpack) };
+    let vs = m.versions(SourceId::Modrinth, "additive", &filter).await.unwrap();
+    let v = pick_best(&vs, &filter).unwrap();
+    let pack = m.download_pack(v, dir.path()).await.unwrap();
+    let info = inspect_pack(&pack).unwrap();
+    assert_eq!(info.format, PackFormat::Mrpack);
+    assert_eq!(info.mc_version, "1.21.4");
+    assert_eq!(info.loader, LoaderKind::Fabric);
+    assert!(info.loader_version.is_some());
+
+    let t = Target::new(dir.path().join("inst"), &info.mc_version, info.loader, info.loader_version.clone());
+    let counter = std::sync::atomic::AtomicUsize::new(0);
+    let rep = m
+        .import_pack(&pack, &t, &ImportOptions::default(), &|_p| {
+            counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        })
+        .await
+        .unwrap();
+    assert!(rep.downloaded > 5, "{rep:?}");
+    assert_eq!(counter.load(std::sync::atomic::Ordering::Relaxed), rep.downloaded);
+    let lock = ModsLock::load(&t.lock_path).unwrap();
+    let mr = lock.entries.iter().filter(|e| e.source == SourceId::Modrinth).count();
+    assert!(mr > 5);
+    assert!(lock.entries.iter().filter(|e| e.source == SourceId::Modrinth).all(|e| !e.title.is_empty()));
+    for e in &lock.entries {
+        assert!(t.game_dir.join(e.rel_path()).is_file(), "{}", e.filename);
+    }
+    // updates work on an imported pack
+    let _ = m.check_updates(&t).await.unwrap();
+
+    // export again and compare
+    let out = dir.path().join("re.mrpack");
+    let rep2 = export_mrpack(&t, &out, &ExportOptions { name: info.name.clone(), version: "x".into(), ..Default::default() }).unwrap();
+    assert_eq!(rep2.linked, mr);
+    let info2 = inspect_pack(&out).unwrap();
+    assert_eq!(info2.mc_version, info.mc_version);
+    assert_eq!(info2.loader_version, info.loader_version);
+}

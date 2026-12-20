@@ -43,7 +43,7 @@ pub struct RemoveReport {
 }
 
 /// Rejects names that would escape the target folder.
-pub(crate) fn safe_name(name: &str) -> Result<&str> {
+pub fn safe_name(name: &str) -> Result<&str> {
     if name.is_empty() || name.contains('/') || name.contains('\\') || name == "." || name == ".." {
         return Err(Error::UnsafePath(name.to_string()));
     }
@@ -55,7 +55,9 @@ pub async fn download_verified(http: &Http, url: &str, dest: &Path, hashes: &Has
     if let Some(dir) = dest.parent() {
         tokio::fs::create_dir_all(dir).await.ctx(dir)?;
     }
-    let part = PathBuf::from(format!("{}.part", dest.display()));
+    static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let part = PathBuf::from(format!("{}.{}-{n}.part", dest.display(), std::process::id()));
     let resp = http.send("download", |c| c.get(url)).await?;
     let mut file = tokio::fs::File::create(&part).await.ctx(&part)?;
     let mut s1 = sha1::Sha1::new();
