@@ -29,6 +29,8 @@ export async function loadThemes() {
   if (ui.theme && getTheme(ui.theme)) globalId = ui.theme;
   store.sub('selectedId', () => applyEffective());
   store.sub('settings', () => applyEffective());
+  // the selected instance's look can change (settings tab) without a new selection
+  store.sub('instances', () => applyEffective());
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => current && apply(current));
 }
 
@@ -66,7 +68,7 @@ export async function deleteUserTheme(id) {
   bus.emit('themes_changed');
 }
 
-export function setDraft(t) { draft = t; apply(t); }
+export function setDraft(t) { draft = t; cancelFade(); apply(t); }
 export function clearDraft() { draft = null; applyEffective(); }
 
 /** Which theme is in effect: draft > instance look > global. */
@@ -81,15 +83,52 @@ export function effectiveTheme() {
 export function applyEffective(force) {
   const t = effectiveTheme();
   if (!force && current && current.id === t.id && !draft) return;
-  const swap = () => apply(t);
   const motion = motionLevel(t);
-  if (current && current.id !== t.id && document.startViewTransition && motion !== 'none') {
-    // the callback can be deferred while nothing renders (hidden window): fall back after 300 ms
-    let done = false;
-    const once = () => { if (!done) { done = true; swap(); } };
-    document.startViewTransition(once);
-    setTimeout(once, 300);
-  } else swap();
+  if (current && current.id !== t.id && motion !== 'none') crossFade(t, motion);
+  else { cancelFade(); apply(t); }
+}
+
+// Cross-fade between themes. NOT document.startViewTransition: in WebKitGTK 2.54 with
+// WEBKIT_DISABLE_DMABUF_RENDERER=1 (set by scripts/craftbert.sh for NVIDIA) a view transition
+// kills the WebKitWebProcess, the window stays frozen (docs/app-NOTES.md). Instead a veil in
+// the old board color fades in, the theme is swapped underneath, the veil fades out. Only
+// opacity of one fixed element is animated, so it is cheap in every renderer; a newer switch
+// during a fade simply retargets it (latest theme wins).
+let fade = null;   // { veil, timer, target }
+
+function cancelFade() {
+  if (!fade) return;
+  clearTimeout(fade.timer);
+  fade.veil.remove();
+  fade = null;
+}
+
+function crossFade(t, motion) {
+  const outMs = motion === 'calm' ? 160 : 110;
+  const inMs = motion === 'calm' ? 260 : 180;
+  if (fade) {
+    // already fading: just change the target; if the swap already happened, swap again now
+    fade.target = t;
+    if (fade.swapped) apply(t);
+    return;
+  }
+  const veil = document.createElement('div');
+  veil.className = 'theme-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  veil.style.background = current?.colors?.board || '#000';
+  veil.style.transition = `opacity ${outMs}ms ease-out`;
+  document.body.append(veil);
+  fade = { veil, target: t, swapped: false, timer: 0 };
+  const f = fade;
+  void veil.offsetWidth;   // commit opacity 0 before the transition starts
+  veil.style.opacity = '1';
+  f.timer = setTimeout(() => {
+    f.swapped = true;
+    apply(f.target);
+    veil.style.transition = `opacity ${inMs}ms ease-in`;
+    veil.style.opacity = '0';
+    f.timer = setTimeout(() => { if (fade === f) cancelFade(); }, inMs + 30);
+  }, outMs + 20);
 }
 
 export function motionLevel(t = current) {

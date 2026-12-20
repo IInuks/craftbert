@@ -226,7 +226,9 @@ Literata, Overpass, plus `system-ui`, `serif`, `monospace`.
   preview (plus a sample plate inside the panel). "Als neues Theme speichern" stores a user theme
   (`theme_save`), user themes can be saved in place, deleted, exported and imported as JSON.
 - **Per-instance look:** an instance's `look` (theme id, set in its settings tab) takes over while
-  that instance is selected (cross-fade via View Transitions when motion is allowed). The global
+  that instance is selected (cross-fade when motion is allowed: a veil in the old board color
+  fades in, the theme swaps underneath, the veil fades out; no View Transitions, see
+  docs/app-NOTES.md "Theme switch froze the window"). The global
   setting "Instanzen dürfen ihr eigenes Aussehen mitbringen" turns this off.
 
 ## 5. Plugins
@@ -335,8 +337,8 @@ Found and fixed:
 - `h()` set custom properties with `Object.assign(style)`, which silently ignores `--x`: no tape
   colors, shadows at 0/0. Now uses `setProperty`.
 - `Element.append(array)` printed `[object HTMLOptionElement]`: selects were empty.
-- Theme switch through View Transitions never ran while nothing renders: now falls back after
-  300 ms.
+- Theme switch through View Transitions never ran while nothing renders (fell back after 300 ms).
+  Later replaced by an own veil cross-fade: View Transitions crash WebKitGTK (docs/app-NOTES.md).
 - Dropping a panel pushed everything it covered straight down, out of view. Now covered panels go
   to the nearest free spot.
 - The scrollbar appearing/disappearing re-triggered layout scaling: only width changes re-render,
