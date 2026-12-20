@@ -22,8 +22,8 @@ pub fn murmur2(data: &[u8], seed: u32) -> u32 {
     const R: u32 = 24;
     let len = data.len();
     let mut h: u32 = seed ^ (len as u32);
-    let mut chunks = data.chunks_exact(4);
-    for c in &mut chunks {
+    let (chunks, rem) = data.as_chunks::<4>();
+    for c in chunks {
         let mut k = u32::from_le_bytes([c[0], c[1], c[2], c[3]]);
         k = k.wrapping_mul(M);
         k ^= k >> R;
@@ -31,7 +31,6 @@ pub fn murmur2(data: &[u8], seed: u32) -> u32 {
         h = h.wrapping_mul(M);
         h ^= k;
     }
-    let rem = chunks.remainder();
     if rem.len() >= 3 {
         h ^= (rem[2] as u32) << 16;
     }

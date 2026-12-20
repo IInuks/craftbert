@@ -1,0 +1,13 @@
+# source: https://github.com/IrisShaders/Iris/issues/3537 (log excerpt from a real bug report)
+Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+		 - Replace mod 'Voxy' (voxy) 0.2.21-beta with version 0.2.7-alpha or later that is compatible with:
+		 - iris 1.12.3+mc26.3
+More details:
+		 - Mod 'Voxy' (voxy) 0.2.21-beta is incompatible with version 1.12- or later of mod 'Iris' (iris), yet a conflicting version is present: 1.12.3+mc26.3!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:207)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)

@@ -1,0 +1,117 @@
+# source: https://github.com/AlexModGuy/Citadel/issues/207 (crash report from a real bug report)
+---- Minecraft Crash Report ----
+// Everything's going to plan. No, really, that was supposed to happen.
+
+Time: 2025-05-11 11:48:11
+Description: Ticking entity
+
+java.lang.OutOfMemoryError: Java heap space
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ChunkCache.<init>(ChunkCache.java:66) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob.<init>(AbstractPathJob.java:163) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob.<init>(AbstractPathJob.java:140) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.PathJobMoveToLocation.<init>(PathJobMoveToLocation.java:39) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate.moveToXYZ(AdvancedPathNavigate.java:385) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate.m_26519_(AdvancedPathNavigate.java:472) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at net.minecraft.world.entity.ai.goal.MoveToBlockGoal.m_8037_(MoveToBlockGoal.java:90) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading}
+	at com.github.alexmodguy.alexscaves.server.entity.ai.RelicheirusNibblePewensGoal.m_8037_(RelicheirusNibblePewensGoal.java:52) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at net.minecraft.world.entity.ai.goal.WrappedGoal.m_8037_(WrappedGoal.java:65) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading}
+	at net.minecraft.world.entity.ai.goal.GoalSelector.m_186081_(GoalSelector.java:120) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at net.minecraft.world.entity.Mob.m_6140_(Mob.java:753) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.LivingEntity.m_8107_(LivingEntity.java:2548) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorLivingEntity,pl:mixin:APP:bookshelf.common.mixins.json:patches.entity.MixinLivingEntity,pl:mixin:APP:citadel.mixins.json:LivingEntityMixin,pl:mixin:APP:alexscaves.mixins.json:LivingEntityMixin,pl:mixin:APP:domesticationinnovation.mixins.json:LivingEntityMixin,pl:mixin:A}
+	at net.minecraft.world.entity.Mob.m_8107_(Mob.java:536) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.AgeableMob.m_8107_(AgeableMob.java:128) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading,pl:mixin:APP:domesticationinnovation.mixins.json:AgeableMobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.animal.Animal.m_8107_(Animal.java:54) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading,pl:mixin:APP:domesticationinnovation.mixins.json:AnimalMixin,pl:mixin:A}
+	at net.minecraft.world.entity.LivingEntity.m_8119_(LivingEntity.java:2298) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorLivingEntity,pl:mixin:APP:bookshelf.common.mixins.json:patches.entity.MixinLivingEntity,pl:mixin:APP:citadel.mixins.json:LivingEntityMixin,pl:mixin:APP:alexscaves.mixins.json:LivingEntityMixin,pl:mixin:APP:domesticationinnovation.mixins.json:LivingEntityMixin,pl:mixin:A}
+	at net.minecraft.world.entity.Mob.m_8119_(Mob.java:337) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity.m_8119_(DinosaurEntity.java:85) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity.m_8119_(RelicheirusEntity.java:136) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8647_(ServerLevel.java:694) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerLevel$$Lambda$14194/0x00007fa351a36000.accept(Unknown Source) ~[?:?] {}
+	at net.minecraft.world.level.Level.m_46653_(Level.java:479) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,xf:fml:twilightforest:cloud,re:classloading,pl:accesstransformer:B,xf:fml:twilightforest:cloud,pl:mixin:APP:citadel.mixins.json:LevelMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerLevel.m_184063_(ServerLevel.java:343) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerLevel$$Lambda$14156/0x00007fa351a239d8.accept(Unknown Source) ~[?:?] {}
+	at net.minecraft.world.level.entity.EntityTickList.m_156910_(EntityTickList.java:54) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8793_(ServerLevel.java:323) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_5703_(MinecraftServer.java:893) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.dedicated.DedicatedServer.m_5703_(DedicatedServer.java:283) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading,pl:accesstransformer:B}
+	at net.minecraft.server.MinecraftServer.m_5705_(MinecraftServer.java:814) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_130011_(MinecraftServer.java:661) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_206580_(MinecraftServer.java:251) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer$$Lambda$13019/0x00007fa3517fb870.run(Unknown Source) ~[?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Suspected Mods: 
+	Citadel (citadel), Version: 2.6.1
+		Issue tracker URL: https://github.com/Alex-the-666/Citadel/issues
+		at TRANSFORMER/citadel@2.6.1/com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ChunkCache.<init>(ChunkCache.java:66)
+
+	Alex's Caves (alexscaves), Version: 2.0.2
+		Issue tracker URL: https://github.com/AlexModGuy/AlexsCaves/issues
+		at TRANSFORMER/alexscaves@2.0.2/com.github.alexmodguy.alexscaves.server.entity.ai.RelicheirusNibblePewensGoal.m_8037_(RelicheirusNibblePewensGoal.java:52)
+Stacktrace:
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ChunkCache.<init>(ChunkCache.java:66) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob.<init>(AbstractPathJob.java:163) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.AbstractPathJob.<init>(AbstractPathJob.java:140) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.pathjobs.PathJobMoveToLocation.<init>(PathJobMoveToLocation.java:39) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate.moveToXYZ(AdvancedPathNavigate.java:385) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.AdvancedPathNavigate.m_26519_(AdvancedPathNavigate.java:472) ~[citadel-2.6.1-1.20.1.jar%23124!/:2.6.1-1.20.1] {re:classloading}
+	at net.minecraft.world.entity.ai.goal.MoveToBlockGoal.m_8037_(MoveToBlockGoal.java:90) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading}
+	at com.github.alexmodguy.alexscaves.server.entity.ai.RelicheirusNibblePewensGoal.m_8037_(RelicheirusNibblePewensGoal.java:52) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at net.minecraft.world.entity.ai.goal.WrappedGoal.m_8037_(WrappedGoal.java:65) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading}
+	at net.minecraft.world.entity.ai.goal.GoalSelector.m_186081_(GoalSelector.java:120) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B}
+	at net.minecraft.world.entity.Mob.m_6140_(Mob.java:753) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.LivingEntity.m_8107_(LivingEntity.java:2548) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorLivingEntity,pl:mixin:APP:bookshelf.common.mixins.json:patches.entity.MixinLivingEntity,pl:mixin:APP:citadel.mixins.json:LivingEntityMixin,pl:mixin:APP:alexscaves.mixins.json:LivingEntityMixin,pl:mixin:APP:domesticationinnovation.mixins.json:LivingEntityMixin,pl:mixin:A}
+	at net.minecraft.world.entity.Mob.m_8107_(Mob.java:536) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.AgeableMob.m_8107_(AgeableMob.java:128) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading,pl:mixin:APP:domesticationinnovation.mixins.json:AgeableMobMixin,pl:mixin:A}
+	at net.minecraft.world.entity.animal.Animal.m_8107_(Animal.java:54) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,re:classloading,pl:mixin:APP:domesticationinnovation.mixins.json:AnimalMixin,pl:mixin:A}
+	at net.minecraft.world.entity.LivingEntity.m_8119_(LivingEntity.java:2298) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorLivingEntity,pl:mixin:APP:bookshelf.common.mixins.json:patches.entity.MixinLivingEntity,pl:mixin:APP:citadel.mixins.json:LivingEntityMixin,pl:mixin:APP:alexscaves.mixins.json:LivingEntityMixin,pl:mixin:APP:domesticationinnovation.mixins.json:LivingEntityMixin,pl:mixin:A}
+	at net.minecraft.world.entity.Mob.m_8119_(Mob.java:337) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:bookshelf.common.mixins.json:accessors.entity.AccessorMob,pl:mixin:APP:alexscaves.mixins.json:MobMixin,pl:mixin:APP:domesticationinnovation.mixins.json:MobMixin,pl:mixin:A}
+	at com.github.alexmodguy.alexscaves.server.entity.living.DinosaurEntity.m_8119_(DinosaurEntity.java:85) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity.m_8119_(RelicheirusEntity.java:136) ~[alexscaves-2.0.2.jar%23120!/:2.0.2] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8647_(ServerLevel.java:694) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerLevel$$Lambda$14194/0x00007fa351a36000.accept(Unknown Source) ~[?:?] {}
+	at net.minecraft.world.level.Level.m_46653_(Level.java:479) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,xf:fml:twilightforest:cloud,re:classloading,pl:accesstransformer:B,xf:fml:twilightforest:cloud,pl:mixin:APP:citadel.mixins.json:LevelMixin,pl:mixin:A}
+-- Entity being ticked --
+Details:
+	Entity Type: alexscaves:relicheirus (com.github.alexmodguy.alexscaves.server.entity.living.RelicheirusEntity)
+	Entity ID: 10515
+	Entity Name: Relicheirus
+	Entity's Exact location: -988837.49, -33.00, 1003529.33
+	Entity's Block location: World: (-988838,-33,1003529), Section: (at 10,15,9 in -61803,-3,62720; chunk contains blocks -988848,-64,1003520 to -988833,319,1003535), Region: (-1932,1960; contains chunks -61824,62720 to -61793,62751, blocks -989184,-64,1003520 to -988673,319,1004031)
+	Entity's Momentum: 0.00, -0.08, 0.00
+	Entity's Passengers: []
+	Entity's Vehicle: null
+Stacktrace:
+	at net.minecraft.world.level.Level.m_46653_(Level.java:482) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,xf:fml:twilightforest:cloud,re:classloading,pl:accesstransformer:B,xf:fml:twilightforest:cloud,pl:mixin:APP:citadel.mixins.json:LevelMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerLevel.m_184063_(ServerLevel.java:343) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.world.level.entity.EntityTickList.m_156910_(EntityTickList.java:54) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading}
+	at net.minecraft.server.level.ServerLevel.m_8793_(ServerLevel.java:323) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:citadel.mixins.json:ServerLevelMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_5703_(MinecraftServer.java:893) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.dedicated.DedicatedServer.m_5703_(DedicatedServer.java:283) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:classloading,pl:accesstransformer:B}
+	at net.minecraft.server.MinecraftServer.m_5705_(MinecraftServer.java:814) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_130011_(MinecraftServer.java:661) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.m_206580_(MinecraftServer.java:251) ~[server-1.20.1-20230612.114412-srg.jar%23141!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:balm.mixins.json:MinecraftServerMixin,pl:mixin:APP:citadel.mixins.json:MinecraftServerMixin,pl:mixin:A}
+	at java.lang.Thread.run(Thread.java:840) ~[?:?] {}
+
+
+-- Affected level --
+Details:
+	All players: 1 total; [ServerPlayer['Randerman420'/1504, l='ServerLevel[world]', x=-596.34, y=62.55, z=140.18]]
+	Chunk stats: 11667
+	Level dimension: minecraft:overworld
+	Level spawn location: World: (0,80,0), Section: (at 0,0,0 in 0,5,0; chunk contains blocks 0,-64,0 to 15,319,15), Region: (0,0; contains chunks 0,0 to 31,31, blocks 0,-64,0 to 511,319,511)
+	Level time: 21669809 game time, 791724 day time
+	Level name: world
+	Level game mode: Game mode: survival (ID 0). Hardcore: false. Cheats: false
+	Level weather: Rain time: 38393 (now: false), thunder time: 122306 (now: false)
+	Known server brands: forge
+	Removed feature flags: 
+	Level was modded: true
+	Level storage version: 0x04ABD - Anvil
+
+-- System Details --

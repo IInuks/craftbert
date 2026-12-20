@@ -138,7 +138,8 @@ impl Mods {
 
         for (item, old, enabled) in results {
             let mut required_by = item.required_by.clone();
-            let mut set = plan.set.clone();
+            // only directly requested items belong to the set, not their dependencies
+            let mut set = if item.required_by.is_empty() { plan.set.clone() } else { None };
             if let Some(old) = &old {
                 // remove the old file if the name changed
                 if old.filename != item.file.filename || old.kind != item.kind {

@@ -191,7 +191,7 @@ pub fn merge_hits(lists: Vec<Vec<Hit>>, sort: Sort) -> Vec<Hit> {
     match sort {
         // stable: equal ranks keep source order
         Sort::Relevance => merged.sort_by_key(|(_, r)| *r),
-        Sort::Downloads => merged.sort_by(|a, b| b.0.downloads.cmp(&a.0.downloads)),
+        Sort::Downloads => merged.sort_by_key(|h| std::cmp::Reverse(h.0.downloads)),
         Sort::Updated => merged.sort_by(|a, b| b.0.updated.cmp(&a.0.updated)),
         Sort::New => merged.sort_by(|a, b| b.0.created.cmp(&a.0.created)),
     }

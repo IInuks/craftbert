@@ -1,0 +1,8 @@
+# source: https://github.com/frteddz/sidebyside/issues/2 (log excerpt from a real bug report)
+InvalidInjectionException: @At("INVOKE") on
+net/minecraft/class_761::sidebyside$halfRenderDistance with priority 1000
+cannot inject into net/minecraft/class_761::method_74752(Lnet/minecraft/class_4184;Lnet/minecraft/class_4604;Z)V
+merged by net.caffeinemc.mods.sodium.mixin.core.render.world.LevelRendererMixin with priority 1000
+
+Mixin apply for mod sidebyside failed sidebyside.mixins.json:LevelRendererMixin
+java.lang.RuntimeException: Mixin transformation of net.minecraft.class_761 failed

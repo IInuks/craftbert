@@ -20,4 +20,5 @@ zip.workspace = true
 regex.workspace = true
 
 [dev-dependencies]
+zip.workspace = true
 tempfile.workspace = true

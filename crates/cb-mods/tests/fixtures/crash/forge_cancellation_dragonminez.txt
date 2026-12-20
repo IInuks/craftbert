@@ -1,0 +1,18 @@
+# source: https://github.com/HexaHexes/dragonminez-apotheosis/issues/33 (log excerpt from a real bug report)
+Description: Ticking player
+
+org.spongepowered.asm.mixin.injection.callback.CancellationException:
+    The call getMaxPoise is not cancellable.
+	at ...callback.CallbackInfoReturnable.setReturnValue(CallbackInfoReturnable.java:106)
+	at com.dragonminez.common.stats.StatsData.handler$coc000$dragonminezapotheosis$extendWholePool(StatsData.java:2645)
+	at com.dragonminez.common.stats.StatsData.getMaxPoise(StatsData.java:467)
+	at com.dragonminez.server.events.players.TickHandler.redirect$eaf000$lore$stashPoisePool(TickHandler.java:1938)
+	at com.dragonminez.server.events.players.TickHandler.regeneratePoise(TickHandler.java:830)
+
+@Inject(method = "getMaxPoise", at = @At("RETURN"), remap = false)   // ← missing: cancellable = true
+private void dragonminezapotheosis$extendWholePool(CallbackInfoReturnable<Float> callback) {
+    ...
+    callback.setReturnValue(PoisePool.wholePool(...));   // throws CancellationException
+}
+
+@Inject(method = "getMaxPoise", at = @At("RETURN"), remap = false, cancellable = true)

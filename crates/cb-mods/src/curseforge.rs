@@ -111,7 +111,7 @@ impl CurseForge {
         }
         let class = class_for(kind);
         let mut cache = self.categories.lock().await;
-        if !cache.contains_key(&class) {
+        if let std::collections::hash_map::Entry::Vacant(slot) = cache.entry(class) {
             let cats: Vec<CfCategory> = self
                 .get(
                     "/v1/categories",
@@ -122,7 +122,7 @@ impl CurseForge {
                 .into_iter()
                 .flat_map(|c| [(norm(&c.name), c.id), (norm(&c.slug), c.id)])
                 .collect();
-            cache.insert(class, map);
+            slot.insert(map);
         }
         let map = &cache[&class];
         Ok(names.iter().filter_map(|n| map.get(&norm(n)).copied()).collect())
