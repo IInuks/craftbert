@@ -21,4 +21,12 @@ uuid = { version = "1", features = ["serde"] }
 md-5 = "0.10"
 base64 = "0.22"
 wiremock = "0.6"
+# cb-mods
+async-trait = "0.1"
+futures = "0.3"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+regex = "1"
 tempfile = "3"

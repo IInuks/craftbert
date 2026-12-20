@@ -1,0 +1,11 @@
+# source: https://github.com/Verph/waves/issues/11 (log excerpt from a real bug report)
+java.util.NoSuchElementException: No value present
+	at java.base/java.util.Optional.get(Optional.java:143)
+	at waves.util.JsonHelpers.compareVersions(JsonHelpers.java:45)
+	at waves.util.WaveDataManager.initConfigs(WaveDataManager.java:66)
+	at waves.client.ClientEventHandler.onClientUpdate(ClientEventHandler.java:110)
+	at net.neoforged.neoforge.client.ClientHooks.fireClientTickPost(ClientHooks.java:1077)
+	at net.minecraft.client.Minecraft.tick(Minecraft.java:1915)
+	...
+	JVM uptime: 98.908s / Wall uptime: 46.457s
+Waves-1.21.x-1.6.1.jar |Waves |waves |1.6.1 |Manifest: NOSIGNATURE
