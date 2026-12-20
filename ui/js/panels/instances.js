@@ -83,7 +83,7 @@ export default {
         h('div.name', i.name),
         h('div.sub',
           h('span', `${i.mc_version} ${S.loaders[i.loader.kind]}`),
-          h('span.status', { class: i.status }, i.status === 'running' ? icon('play', 10) : i.status === 'crashed' ? icon('warn', 12) : null, S.status[i.status] || ''),
+          i.status !== 'ready' ? h('span.status', { class: i.status }, i.status === 'running' ? icon('play', 10) : i.status === 'crashed' ? icon('warn', 12) : null, S.status[i.status] || '') : null,
           h('span.pt', i.playtime_s ? fmt(S.instances.playtime, { t: fmtDuration(i.playtime_s) }) : S.instances.never),
           look ? h('span', { title: fmt(S.instances.look, { theme: look.name }) }, h('i.look-dot', { style: { background: look.colors.board } }), h('span.sr-only', fmt(S.instances.look, { theme: look.name }))) : null,
         )),

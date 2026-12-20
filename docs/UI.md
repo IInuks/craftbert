@@ -302,3 +302,53 @@ cancel, afterExit session log in plugin storage, modInstalled notice, a command)
   differ in shape (Modrinth round, CurseForge square, unknown dashed).
 - Stats bars have a table toggle and tooltips.
 
+## 8. Self-critique (from screenshots)
+
+How it was checked: headless Chromium from the Debian stratum (`strat debian chromium`)
+driven over the DevTools protocol by a small stdlib-only Python script (navigate, keys, mouse
+drag, eval, screenshot). Plain `--screenshot --virtual-time-budget` hung for the Lochblech theme
+(virtual time never settled with that font), so the CDP driver with real time was used.
+Screenshots covered: all 4 bundled themes + the plugin theme, all 3 layouts, palette, drawer,
+drag in progress (lit holes), take-down/shadow/hang-back, keyboard move + resize, launch with
+download progress and live log, crash with analyzer hint, device-code login, install plan,
+time-capsule diff, theme editing live, settings, new instance dialog, 1100 / 700 / 420 px widths.
+
+Found and fixed:
+
+- `h()` set custom properties with `Object.assign(style)`, which silently ignores `--x`: no tape
+  colors, shadows at 0/0. Now uses `setProperty`.
+- `Element.append(array)` printed `[object HTMLOptionElement]`: selects were empty.
+- Theme switch through View Transitions never ran while nothing renders: now falls back after
+  300 ms.
+- Dropping a panel pushed everything it covered straight down, out of view. Now covered panels go
+  to the nearest free spot.
+- The scrollbar appearing/disappearing re-triggered layout scaling: only width changes re-render,
+  `scrollbar-gutter: stable`.
+- Six yellow start buttons in the instance list broke "one loud thing": only the selected row's
+  button is signal yellow, the rest are outlined.
+- Fuzzy matching ranked scattered hits ("s…od" in "Mod-Basteln") above real substrings.
+- Settings fields stretched to the row height; mod filter collapsed to 3 characters in narrow
+  panels; account buttons overlapped names in narrow panels (container query).
+- Shadows were not scaled with the layout on medium widths and stuck out of the window.
+- Removed one accessory (Chanel rule): the word "Bereit" on every ready instance. Only states
+  that need attention (läuft, abgestürzt, noch nicht geladen, wird vorbereitet) are written out.
+
+Notes for future passes:
+
+- The tape title (Archivo at wdth 125 on embossed tape) is the memorable element; keep the rest
+  quiet. Kork and Blaupause prove that the structure survives a complete change of material.
+- Layout units × peg spacing means dense themes (Lochblech) leave empty board on wide screens.
+  A "Brett füllen" command (stretch layout to the window) would help.
+- Drag & drop of panels is pointer-only on purpose; the keyboard path is the arrow keys.
+
+## 9. Open points
+
+- Real backend: everything goes through `api.js`; the Tauri side must implement docs/API.md.
+  Plugin loading in Tauri needs an asset/custom protocol for `plugins/**` (see API.md).
+- Plugins are not sandboxed (see section 5).
+- Instance icons: sigils only; custom icon upload is in the data model (`icon`) but has no UI yet.
+- Building blocks (sets) can be applied but not yet created/edited in the UI (`sets_save` exists).
+- Mod search has no paging UI yet (filter carries `offset`/`limit`).
+- Language switch is a disabled placeholder; all strings are already in `strings.js`.
+- The mock persists only UI data (themes, layouts, settings, accounts) in localStorage;
+  instances/mods reset on reload.

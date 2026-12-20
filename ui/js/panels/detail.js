@@ -114,7 +114,7 @@ async function renderMods(box, inst, alive) {
   const setSel = h('select', { 'aria-label': S.detail.addSet }, h('option', { value: '' }, S.detail.addSet + ' …'));
   const updBox = h('div');
   const list = h('ul.mod-list');
-  box.append(h('div.row', { style: { marginBottom: '6px' } }, h('div.grow', filter), updBtn, setSel), updBox, list);
+  box.append(h('div.row', { style: { marginBottom: '6px' } }, h('div.grow', { style: { flex: '1 1 140px' } }, filter), updBtn, setSel), updBox, list);
 
   api.setsList().then((sets) => sets.forEach((s) => setSel.append(h('option', { value: s.id }, `${s.name} (${s.mods.length})`)))).catch(() => {});
   setSel.addEventListener('change', async () => {

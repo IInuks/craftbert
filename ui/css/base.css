@@ -419,6 +419,7 @@ input.switch:checked::after { translate: 14px 0; }
 .acc .face { width: 32px; height: 32px; border-radius: 3px; }
 .acc .n { font-weight: 600; }
 .acc small { color: var(--c-ink-soft); font-size: 12px; }
+@container (max-width: 400px) { .acc { grid-template-columns: 32px 1fr; } .acc > .row { grid-column: 2; justify-content: flex-start; } }
 .acc.active { box-shadow: inset 4px 0 0 var(--tape); padding-left: 10px; }
 .code-box { text-align: center; padding: 12px 8px; border: 2px dashed var(--c-line); border-radius: var(--r); display: grid; gap: 10px; justify-items: center; }
 .user-code { font-family: var(--f-mono); font-size: clamp(26px, 9cqi, 44px); font-weight: 700; letter-spacing: .12em; color: var(--c-ink); user-select: all; line-height: 1.1; font-variation-settings: "wdth" 112; }
