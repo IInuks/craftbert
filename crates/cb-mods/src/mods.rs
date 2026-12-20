@@ -34,7 +34,9 @@ impl ModsConfig {
     /// Default config; CurseForge key from `CB_CURSEFORGE_KEY` if set.
     pub fn from_env() -> Self {
         ModsConfig {
-            curseforge_key: std::env::var("CB_CURSEFORGE_KEY").ok().filter(|k| !k.is_empty()),
+            curseforge_key: std::env::var("CB_CURSEFORGE_KEY")
+                .ok()
+                .filter(|k| !k.is_empty()),
             ..Default::default()
         }
     }
@@ -127,17 +129,32 @@ impl Mods {
     }
 
     /// Versions of a project, newest first.
-    pub async fn versions(&self, source: SourceId, project_id: &str, filter: &VersionFilter) -> Result<Vec<Version>> {
+    pub async fn versions(
+        &self,
+        source: SourceId,
+        project_id: &str,
+        filter: &VersionFilter,
+    ) -> Result<Vec<Version>> {
         let mut v = self.source(source)?.versions(project_id, filter).await?;
         v.sort_by(|a, b| b.published.cmp(&a.published));
         Ok(v)
     }
 
-    pub async fn version(&self, source: SourceId, project_id: &str, version_id: &str) -> Result<Version> {
+    pub async fn version(
+        &self,
+        source: SourceId,
+        project_id: &str,
+        version_id: &str,
+    ) -> Result<Version> {
         self.source(source)?.version(project_id, version_id).await
     }
 
-    pub async fn changelog(&self, source: SourceId, project_id: &str, version_id: &str) -> Result<String> {
+    pub async fn changelog(
+        &self,
+        source: SourceId,
+        project_id: &str,
+        version_id: &str,
+    ) -> Result<String> {
         self.source(source)?.changelog(project_id, version_id).await
     }
 }
@@ -152,7 +169,8 @@ fn authors_match(a: &str, b: &str) -> bool {
 
 /// Same project on two sources: same slug or same title, and the same author.
 pub fn is_duplicate(a: &Hit, b: &Hit) -> bool {
-    let same_name = (!a.slug.is_empty() && norm(&a.slug) == norm(&b.slug)) || norm(&a.title) == norm(&b.title);
+    let same_name =
+        (!a.slug.is_empty() && norm(&a.slug) == norm(&b.slug)) || norm(&a.title) == norm(&b.title);
     same_name && authors_match(&a.author, &b.author)
 }
 
@@ -234,7 +252,13 @@ mod tests {
             hit(SourceId::Modrinth, "jei", "JEI", "mezz", 5),
         ];
         let cf = vec![
-            hit(SourceId::CurseForge, "jei", "Just Enough Items (JEI)", "mezz", 900),
+            hit(
+                SourceId::CurseForge,
+                "jei",
+                "Just Enough Items (JEI)",
+                "mezz",
+                900,
+            ),
             hit(SourceId::CurseForge, "sodium", "Sodium", "jellysquid3_", 80),
             // same name, different author → no merge
             hit(SourceId::CurseForge, "lithium", "Lithium", "someoneelse", 1),
@@ -249,7 +273,10 @@ mod tests {
         assert_eq!(out.iter().filter(|h| h.slug == "lithium").count(), 2);
 
         let by_dl = merge_hits(
-            vec![vec![hit(SourceId::Modrinth, "a", "A", "x", 1)], vec![hit(SourceId::CurseForge, "b", "B", "y", 9)]],
+            vec![
+                vec![hit(SourceId::Modrinth, "a", "A", "x", 1)],
+                vec![hit(SourceId::CurseForge, "b", "B", "y", 9)],
+            ],
             Sort::Downloads,
         );
         assert_eq!(by_dl[0].slug, "b");

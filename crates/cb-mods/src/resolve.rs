@@ -144,7 +144,11 @@ struct Job {
 impl Mods {
     /// Resolves the requested projects for `target` including required dependencies
     /// (recursively), incompatibilities and already installed content.
-    pub async fn resolve(&self, target: &Target, requests: &[ResolveRequest]) -> Result<InstallPlan> {
+    pub async fn resolve(
+        &self,
+        target: &Target,
+        requests: &[ResolveRequest],
+    ) -> Result<InstallPlan> {
         let lock = ModsLock::load(&target.lock_path)?;
         self.resolve_with_lock(target, &lock, requests).await
     }
@@ -175,7 +179,9 @@ impl Mods {
             let source = self.source(job.source)?;
             // Dependency given only by version id.
             if job.project_id.is_empty() {
-                let Some(vid) = job.version_id.clone() else { continue };
+                let Some(vid) = job.version_id.clone() else {
+                    continue;
+                };
                 match source.version("", &vid).await {
                     Ok(v) => job.project_id = v.project_id,
                     Err(e) => {
@@ -226,9 +232,13 @@ impl Mods {
                 ));
                 continue;
             }
-            let installed = lock
-                .find(job.source, &pid)
-                .or_else(|| if is_dep { lock.find_similar(&project.slug, &project.title) } else { None });
+            let installed = lock.find(job.source, &pid).or_else(|| {
+                if is_dep {
+                    lock.find_similar(&project.slug, &project.title)
+                } else {
+                    None
+                }
+            });
 
             // A dependency that is installed in any version is good enough.
             if is_dep && job.version_id.is_none() && installed.is_some() {
@@ -313,7 +323,9 @@ impl Mods {
                 },
                 None => PlanAction::Install,
             };
-            let Some(file) = version.primary_file().cloned() else { continue };
+            let Some(file) = version.primary_file().cloned() else {
+                continue;
+            };
             if file.url.is_none() {
                 plan.manual.push(ManualDownload {
                     source: job.source,
@@ -340,8 +352,11 @@ impl Mods {
         }
 
         // incompatibilities: new item vs installed/planned
-        let planned: HashSet<(SourceId, &str)> =
-            plan.items.iter().map(|i| (i.source, i.project_id.as_str())).collect();
+        let planned: HashSet<(SourceId, &str)> = plan
+            .items
+            .iter()
+            .map(|i| (i.source, i.project_id.as_str()))
+            .collect();
         for (who, src, pid) in &incompatible {
             let hit = lock
                 .find(*src, pid)
@@ -363,7 +378,11 @@ impl Mods {
         }
         // installed entries that declared incompatibility with a planned project
         for e in lock.entries.iter().filter(|e| e.enabled) {
-            for d in e.dependencies.iter().filter(|d| d.kind == DependencyKind::Incompatible) {
+            for d in e
+                .dependencies
+                .iter()
+                .filter(|d| d.kind == DependencyKind::Incompatible)
+            {
                 if let Some(item) = plan
                     .items
                     .iter()
@@ -383,17 +402,25 @@ impl Mods {
         let wanted: Vec<_> = optional
             .into_iter()
             .filter(|(s, p, _)| {
-                !planned.contains(&(*s, p.as_str())) && lock.find(*s, p).is_none() && seen_opt.insert((*s, p.clone()))
+                !planned.contains(&(*s, p.as_str()))
+                    && lock.find(*s, p).is_none()
+                    && seen_opt.insert((*s, p.clone()))
             })
             .collect();
         for src in [SourceId::Modrinth, SourceId::CurseForge] {
-            let ids: Vec<String> = wanted.iter().filter(|w| w.0 == src).map(|w| w.1.clone()).collect();
+            let ids: Vec<String> = wanted
+                .iter()
+                .filter(|w| w.0 == src)
+                .map(|w| w.1.clone())
+                .collect();
             if ids.is_empty() {
                 continue;
             }
             let projects = self.source(src)?.projects(&ids).await.unwrap_or_default();
             for (s, p, by) in wanted.iter().filter(|w| w.0 == src) {
-                let Some(proj) = projects.iter().find(|x| &x.id == p) else { continue };
+                let Some(proj) = projects.iter().find(|x| &x.id == p) else {
+                    continue;
+                };
                 if lock.find_similar(&proj.slug, &proj.title).is_some() {
                     continue;
                 }

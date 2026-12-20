@@ -32,7 +32,11 @@ impl Modrinth {
         format!("{}{}", self.base, path)
     }
 
-    async fn get<T: serde::de::DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T> {
+    async fn get<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+    ) -> Result<T> {
         let url = self.url(path);
         self.http
             .json(NAME, |c| c.get(&url).query(query))
@@ -40,7 +44,11 @@ impl Modrinth {
             .map_err(|e| not_found(e, path))
     }
 
-    async fn post<T: serde::de::DeserializeOwned>(&self, path: &str, body: &serde_json::Value) -> Result<T> {
+    async fn post<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &serde_json::Value,
+    ) -> Result<T> {
         let url = self.url(path);
         self.http.json(NAME, |c| c.post(&url).json(body)).await
     }
@@ -61,7 +69,9 @@ impl Modrinth {
     }
 
     async fn author_of(&self, project_id: &str) -> String {
-        let members: Result<Vec<MrMember>> = self.get(&format!("/project/{project_id}/members"), &[]).await;
+        let members: Result<Vec<MrMember>> = self
+            .get(&format!("/project/{project_id}/members"), &[])
+            .await;
         match members {
             Ok(m) => m
                 .iter()
@@ -123,16 +133,38 @@ fn kind_from(s: &str) -> Kind {
 
 /// Loader names that are "categories" on Modrinth; removed from display categories.
 const LOADER_CATS: &[&str] = &[
-    "fabric", "quilt", "forge", "neoforge", "liteloader", "rift", "modloader", "minecraft",
-    "iris", "optifine", "canvas", "vanilla", "datapack", "bukkit", "spigot", "paper", "purpur",
-    "folia", "sponge", "bungeecord", "velocity", "waterfall",
+    "fabric",
+    "quilt",
+    "forge",
+    "neoforge",
+    "liteloader",
+    "rift",
+    "modloader",
+    "minecraft",
+    "iris",
+    "optifine",
+    "canvas",
+    "vanilla",
+    "datapack",
+    "bukkit",
+    "spigot",
+    "paper",
+    "purpur",
+    "folia",
+    "sponge",
+    "bungeecord",
+    "velocity",
+    "waterfall",
 ];
 
 fn loader_query(filter: &VersionFilter) -> Option<Vec<&'static str>> {
     match filter.kind {
         Some(Kind::Datapack) => Some(vec!["datapack"]),
         Some(Kind::Resourcepack) | Some(Kind::Shader) => None,
-        _ => filter.loader.map(|l| l.compatible_names()).filter(|v| !v.is_empty()),
+        _ => filter
+            .loader
+            .map(|l| l.compatible_names())
+            .filter(|v| !v.is_empty()),
     }
 }
 
@@ -196,7 +228,9 @@ impl ModSource for Modrinth {
         if let Some(mc) = &filter.mc_version {
             query.push(("game_versions", serde_json::to_string(&[mc])?));
         }
-        let raw: Vec<MrVersion> = self.get(&format!("/project/{project_id}/version"), &query).await?;
+        let raw: Vec<MrVersion> = self
+            .get(&format!("/project/{project_id}/version"), &query)
+            .await?;
         Ok(raw.into_iter().map(MrVersion::into_version).collect())
     }
 
@@ -211,7 +245,10 @@ impl ModSource for Modrinth {
         }
         let hashes: Vec<&str> = files.iter().map(|f| f.sha512.as_str()).collect();
         let map: HashMap<String, MrVersion> = self
-            .post("/version_files", &json!({"hashes": hashes, "algorithm": "sha512"}))
+            .post(
+                "/version_files",
+                &json!({"hashes": hashes, "algorithm": "sha512"}),
+            )
             .await?;
         Ok(files
             .iter()
@@ -243,7 +280,8 @@ impl ModSource for Modrinth {
                 if let Some(l) = loader_query(&filter) {
                     body["loaders"] = json!(l);
                 }
-                let map: HashMap<String, MrVersion> = self.post("/version_files/update", &body).await?;
+                let map: HashMap<String, MrVersion> =
+                    self.post("/version_files/update", &body).await?;
                 for &i in &with_hash {
                     out[i] = map
                         .get(items[i].sha1.as_deref().unwrap())
@@ -603,7 +641,8 @@ mod tests {
         struct S {
             hits: Vec<MrHit>,
         }
-        let s: S = serde_json::from_str(include_str!("../tests/fixtures/modrinth_search.json")).unwrap();
+        let s: S =
+            serde_json::from_str(include_str!("../tests/fixtures/modrinth_search.json")).unwrap();
         let h = s.hits.into_iter().next().unwrap().into_hit(Kind::Mod);
         assert_eq!(h.slug, "sodium");
         assert!(!h.categories.contains(&"fabric".to_string()));

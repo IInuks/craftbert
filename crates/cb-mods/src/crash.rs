@@ -68,7 +68,9 @@ impl ModIndex {
     }
 
     fn by_mixin_config(&self, cfg: &str) -> Option<&ModInfo> {
-        self.mods.iter().find(|m| m.mixin_configs.iter().any(|c| c == cfg))
+        self.mods
+            .iter()
+            .find(|m| m.mixin_configs.iter().any(|c| c == cfg))
     }
 
     /// Mod owning a class, by longest unique package prefix.
@@ -98,7 +100,10 @@ impl ModIndex {
 }
 
 fn read_jar(path: &Path, filename: &str) -> Result<Vec<ModInfo>> {
-    let f = std::fs::File::open(path).map_err(|e| crate::Error::Io { path: path.into(), err: e })?;
+    let f = std::fs::File::open(path).map_err(|e| crate::Error::Io {
+        path: path.into(),
+        err: e,
+    })?;
     let mut zip = zip::ZipArchive::new(f)?;
     let mut read = |name: &str| -> Option<String> {
         let mut e = zip.by_name(name).ok()?;
@@ -173,7 +178,10 @@ fn read_jar(path: &Path, filename: &str) -> Result<Vec<ModInfo>> {
     pk.sort_by_key(|p| p.len());
     let mut packages: Vec<String> = Vec::new();
     for p in pk {
-        if packages.iter().any(|q| p.starts_with(q.as_str()) && p.as_bytes().get(q.len()) == Some(&b'.')) {
+        if packages
+            .iter()
+            .any(|q| p.starts_with(q.as_str()) && p.as_bytes().get(q.len()) == Some(&b'.'))
+        {
             continue;
         }
         let segs = p.split('.').count();
@@ -193,7 +201,11 @@ fn str_or_list(v: &serde_json::Value) -> Vec<String> {
         serde_json::Value::String(s) => vec![s.clone()],
         serde_json::Value::Array(a) => a
             .iter()
-            .filter_map(|x| x.as_str().map(String::from).or_else(|| x["config"].as_str().map(String::from)))
+            .filter_map(|x| {
+                x.as_str()
+                    .map(String::from)
+                    .or_else(|| x["config"].as_str().map(String::from))
+            })
             .collect(),
         _ => vec![],
     }
@@ -201,7 +213,16 @@ fn str_or_list(v: &serde_json::Value) -> Vec<String> {
 
 fn parse_fabric(s: &str) -> Option<ModInfo> {
     // fabric.mod.json is often lenient JSON (raw newlines in strings)
-    let cleaned: String = s.chars().map(|c| if c == '\n' || c == '\r' || c == '\t' { ' ' } else { c }).collect();
+    let cleaned: String = s
+        .chars()
+        .map(|c| {
+            if c == '\n' || c == '\r' || c == '\t' {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
     let v: serde_json::Value = serde_json::from_str(&cleaned).ok()?;
     let id = v["id"].as_str()?;
     Some(ModInfo {
@@ -213,11 +234,17 @@ fn parse_fabric(s: &str) -> Option<ModInfo> {
 }
 
 fn parse_mods_toml(s: &str) -> Vec<ModInfo> {
-    let Ok(v) = s.parse::<toml::Table>() else { return vec![] };
+    let Ok(v) = s.parse::<toml::Table>() else {
+        return vec![];
+    };
     let mixins: Vec<String> = v
         .get("mixins")
         .and_then(|m| m.as_array())
-        .map(|a| a.iter().filter_map(|m| m.get("config")?.as_str().map(String::from)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|m| m.get("config")?.as_str().map(String::from))
+                .collect()
+        })
         .unwrap_or_default();
     let mut out: Vec<ModInfo> = v
         .get("mods")
@@ -228,7 +255,11 @@ fn parse_mods_toml(s: &str) -> Vec<ModInfo> {
                     let id = m.get("modId")?.as_str()?;
                     Some(ModInfo {
                         mod_id: id.into(),
-                        name: m.get("displayName").and_then(|d| d.as_str()).unwrap_or(id).into(),
+                        name: m
+                            .get("displayName")
+                            .and_then(|d| d.as_str())
+                            .unwrap_or(id)
+                            .into(),
                         ..Default::default()
                     })
                 })
@@ -293,24 +324,98 @@ pub struct CrashAnalysis {
 
 /// Mod ids that are never suspects (game, loaders, libraries of the loader).
 const CORE_IDS: &[&str] = &[
-    "minecraft", "java", "fabricloader", "fabric-loader", "forge", "neoforge", "fml", "mixin", "mixinextras",
-    "quilt_loader", "quilt-loader", "mcp", "javafml", "lowcodefml",
+    "minecraft",
+    "java",
+    "fabricloader",
+    "fabric-loader",
+    "forge",
+    "neoforge",
+    "fml",
+    "mixin",
+    "mixinextras",
+    "quilt_loader",
+    "quilt-loader",
+    "mcp",
+    "javafml",
+    "lowcodefml",
 ];
 
 /// Packages that never belong to a content mod.
 const CORE_PACKAGES: &[&str] = &[
-    "java.", "javax.", "jdk.", "sun.", "com.sun.", "net.minecraft.", "com.mojang.", "org.lwjgl.",
-    "net.fabricmc.", "net.minecraftforge.", "net.neoforged.", "cpw.mods.", "org.spongepowered.",
-    "io.netty.", "com.google.", "org.apache.", "it.unimi.", "oshi.", "com.llamalad7.", "org.objectweb.",
-    "org.quiltmc.loader.", "kotlin.", "kotlinx.", "scala.", "com.modrinth.", "org.prismlauncher.",
-    "org.multimc.", "org.slf4j.", "ca.weblite.", "net.optifine.",
+    "java.",
+    "javax.",
+    "jdk.",
+    "sun.",
+    "com.sun.",
+    "net.minecraft.",
+    "com.mojang.",
+    "org.lwjgl.",
+    "net.fabricmc.",
+    "net.minecraftforge.",
+    "net.neoforged.",
+    "cpw.mods.",
+    "org.spongepowered.",
+    "io.netty.",
+    "com.google.",
+    "org.apache.",
+    "it.unimi.",
+    "oshi.",
+    "com.llamalad7.",
+    "org.objectweb.",
+    "org.quiltmc.loader.",
+    "kotlin.",
+    "kotlinx.",
+    "scala.",
+    "com.modrinth.",
+    "org.prismlauncher.",
+    "org.multimc.",
+    "org.slf4j.",
+    "ca.weblite.",
+    "net.optifine.",
 ];
 
 /// Package segments that never name a mod.
 const GENERIC_SEGMENTS: &[&str] = &[
-    "com", "net", "org", "dev", "io", "me", "de", "fr", "xyz", "top", "cn", "ru", "uk", "eu", "info",
-    "earth", "tech", "gg", "pl", "nl", "it", "es", "br", "jp", "kr", "github", "gitlab", "mods", "mod",
-    "minecraft", "mc", "client", "common", "server", "api", "core", "main", "impl", "util", "mixin",
+    "com",
+    "net",
+    "org",
+    "dev",
+    "io",
+    "me",
+    "de",
+    "fr",
+    "xyz",
+    "top",
+    "cn",
+    "ru",
+    "uk",
+    "eu",
+    "info",
+    "earth",
+    "tech",
+    "gg",
+    "pl",
+    "nl",
+    "it",
+    "es",
+    "br",
+    "jp",
+    "kr",
+    "github",
+    "gitlab",
+    "mods",
+    "mod",
+    "minecraft",
+    "mc",
+    "client",
+    "common",
+    "server",
+    "api",
+    "core",
+    "main",
+    "impl",
+    "util",
+    "mixin",
     "mixins",
 ];
 
@@ -320,25 +425,55 @@ macro_rules! re {
     };
 }
 
-re!(MIXIN_APPLY, r"Mixin apply for mod ([\w\-.]+) failed(?: ([\w\-.]+\.json))?");
+re!(
+    MIXIN_APPLY,
+    r"Mixin apply for mod ([\w\-.]+) failed(?: ([\w\-.]+\.json))?"
+);
 re!(MIXIN_CFG, r"([\w\-.]+\.json):[\w.$]+");
 re!(MIXIN_MERGED, r"merged by ([\w.$]+) with priority");
 re!(MIXIN_FROM_MOD, r"from mod ([\w\-.]+)");
-re!(FABRIC_MOD_LINE, r"^\s*- Mod '([^']+)' \(([\w\-.]+)\) (\S+) (.*)$");
-re!(FABRIC_REPLACE, r"^\s*- (?:Replace|Remove) mod '([^']+)' \(([\w\-.]+)\)");
+re!(
+    FABRIC_MOD_LINE,
+    r"^\s*- Mod '([^']+)' \(([\w\-.]+)\) (\S+) (.*)$"
+);
+re!(
+    FABRIC_REPLACE,
+    r"^\s*- (?:Replace|Remove) mod '([^']+)' \(([\w\-.]+)\)"
+);
 re!(QUOTED_ID, r"'([^']+)' \(([\w\-.]+)\)");
-re!(MISSING_OF, r"(?:any version|version \S+(?: or later| or earlier)?) of ([\w\-.]+), which is missing");
-re!(FORGE_DEP, r"Mod ID: '([^']+)', Requested by: '([^']+)', Expected range: '([^']+)', Actual version: '([^']+)'");
+re!(
+    MISSING_OF,
+    r"(?:any version|version \S+(?: or later| or earlier)?) of ([\w\-.]+), which is missing"
+);
+re!(
+    FORGE_DEP,
+    r"Mod ID: '([^']+)', Requested by: '([^']+)', Expected range: '([^']+)', Actual version: '([^']+)'"
+);
 re!(FML_REQUIRES, r"Mod ([\w\-.]+) requires ([\w\-.]+) (.+)");
-re!(SUSPECTED_INLINE, r"Suspected Mods?:\s*(.+?) \(([\w\-.]+)\)(?:, Version: \S+)?");
+re!(
+    SUSPECTED_INLINE,
+    r"Suspected Mods?:\s*(.+?) \(([\w\-.]+)\)(?:, Version: \S+)?"
+);
 re!(SUSPECTED_ENTRY, r"^\t([^\t].*?) \(([\w\-.]+)\), Version: ");
 re!(MOD_SECTION, r"^-- MOD ([\w\-.]+) --");
 re!(MOD_FILE, r"Mod File: (.+)$");
-re!(FRAME, r"^\s*at (?:[\w\-./]+@[\w\-.+]+/)?([\w$.]+)\.([\w$<>]+)\(");
-re!(TRANSFORMER, r"at (?:TRANSFORMER|MC-BOOTSTRAP|SECURE-BOOTSTRAP|LAYER [A-Z]+)/([\w\-.]+)@");
+re!(
+    FRAME,
+    r"^\s*at (?:[\w\-./]+@[\w\-.+]+/)?([\w$.]+)\.([\w$<>]+)\("
+);
+re!(
+    TRANSFORMER,
+    r"at (?:TRANSFORMER|MC-BOOTSTRAP|SECURE-BOOTSTRAP|LAYER [A-Z]+)/([\w\-.]+)@"
+);
 re!(JAR_IN_FRAME, r"~\[([^\]%!/:]+\.jar)");
-re!(MIXIN_HANDLER, r"[.$](?:handler|redirect|modify\w*|wrapOperation|wrapWithCondition|localvar|inject\w*)\$[0-9a-z]{3,}\$([a-z]\w*)\$");
-re!(CLASS_NOT_FOUND, r"(?:ClassNotFoundException|NoClassDefFoundError): ([\w./$]+)");
+re!(
+    MIXIN_HANDLER,
+    r"[.$](?:handler|redirect|modify\w*|wrapOperation|wrapWithCondition|localvar|inject\w*)\$[0-9a-z]{3,}\$([a-z]\w*)\$"
+);
+re!(
+    CLASS_NOT_FOUND,
+    r"(?:ClassNotFoundException|NoClassDefFoundError): ([\w./$]+)"
+);
 re!(MOD_TABLE, r"^\s*(\S+\.jar)\s*\|([^|]+)\|([\w\-.]+)\s*\|");
 
 struct Acc<'a> {
@@ -372,7 +507,15 @@ impl<'a> Acc<'a> {
             .cloned()
     }
 
-    fn add(&mut self, id: Option<&str>, name: Option<&str>, file: Option<&str>, kind: ReasonKind, score: u32, detail: &str) {
+    fn add(
+        &mut self,
+        id: Option<&str>,
+        name: Option<&str>,
+        file: Option<&str>,
+        kind: ReasonKind,
+        score: u32,
+        detail: &str,
+    ) {
         if id.is_some_and(Self::is_core) {
             return;
         }
@@ -418,7 +561,11 @@ impl<'a> Acc<'a> {
             s.name = display;
         }
         let detail: String = detail.trim().chars().take(300).collect();
-        if !s.reasons.iter().any(|r| r.kind == kind && r.detail == detail) {
+        if !s
+            .reasons
+            .iter()
+            .any(|r| r.kind == kind && r.detail == detail)
+        {
             s.score += score;
             // repeated evidence of the same kind counts less
             if s.reasons.iter().any(|r| r.kind == kind) {
@@ -440,10 +587,34 @@ impl<'a> Acc<'a> {
         // only package segments, not the class name
         for seg in segs.iter().take(segs.len().saturating_sub(1)).take(5) {
             let n = norm(seg);
-            if n.len() < 3 || matches!(n.as_str(), "com" | "net" | "org" | "dev" | "mods" | "mod" | "client" | "common" | "server" | "github" | "mixin" | "util" | "api" | "core" | "main") {
+            if n.len() < 3
+                || matches!(
+                    n.as_str(),
+                    "com"
+                        | "net"
+                        | "org"
+                        | "dev"
+                        | "mods"
+                        | "mod"
+                        | "client"
+                        | "common"
+                        | "server"
+                        | "github"
+                        | "mixin"
+                        | "util"
+                        | "api"
+                        | "core"
+                        | "main"
+                )
+            {
                 continue;
             }
-            if let Some(e) = self.lock.entries.iter().find(|e| e.kind == Kind::Mod && norm(&e.slug) == n) {
+            if let Some(e) = self
+                .lock
+                .entries
+                .iter()
+                .find(|e| e.kind == Kind::Mod && norm(&e.slug) == n)
+            {
                 return Some(e.slug.clone());
             }
             if let Some(m) = self.index.by_id(seg) {
@@ -475,21 +646,26 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
     // pass 0: mod tables ("file.jar |Name |id |version")
     for l in &lines {
         if let Some(c) = MOD_TABLE.captures(l) {
-            acc.files.insert(c[3].trim().to_string(), c[1].trim().to_string());
+            acc.files
+                .insert(c[3].trim().to_string(), c[1].trim().to_string());
         }
     }
 
     // summary
     if let Some(i) = lines.iter().position(|l| l.starts_with("Description: ")) {
         let desc = lines[i]["Description: ".len()..].trim();
-        let exc = lines[i + 1..].iter().find(|l| !l.trim().is_empty()).map(|l| l.trim());
+        let exc = lines[i + 1..]
+            .iter()
+            .find(|l| !l.trim().is_empty())
+            .map(|l| l.trim());
         out.summary = Some(match exc {
             Some(e) => format!("{desc}: {e}"),
             None => desc.to_string(),
         });
     } else if let Some(l) = lines.iter().find(|l| {
         let t = l.trim_start();
-        !t.starts_with("at ") && (t.contains("Exception") || t.contains("Error:") || t.contains("incompatible"))
+        !t.starts_with("at ")
+            && (t.contains("Exception") || t.contains("Error:") || t.contains("incompatible"))
     }) {
         out.summary = Some(l.trim().chars().take(300).collect());
     }
@@ -514,30 +690,51 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
                 (ReasonKind::MissingDependency, 60)
             } else if rest.contains("is incompatible") {
                 (ReasonKind::Incompatible, 50)
-            } else if rest.contains("requires") || rest.contains("wrong version") || rest.contains("conflicting version") {
+            } else if rest.contains("requires")
+                || rest.contains("wrong version")
+                || rest.contains("conflicting version")
+            {
                 (ReasonKind::WrongVersion, 50)
             } else {
                 (ReasonKind::NamedByLoader, 30)
             };
             acc.add(Some(id), Some(name), None, kind, score, t);
             if kind == ReasonKind::MissingDependency {
-                if let Some(m) = MISSING_OF.captures(rest).or_else(|| QUOTED_ID.captures(rest)) {
+                if let Some(m) = MISSING_OF
+                    .captures(rest)
+                    .or_else(|| QUOTED_ID.captures(rest))
+                {
                     let dep = m.get(m.len() - 1).unwrap().as_str();
                     if !Acc::is_core(dep) {
-                        out.hints.push(format!("{name} needs {dep}, which is not installed"));
+                        out.hints
+                            .push(format!("{name} needs {dep}, which is not installed"));
                     }
                 }
             }
             // the other side of an incompatibility is involved too
             if kind == ReasonKind::Incompatible {
                 if let Some(o) = QUOTED_ID.captures(rest) {
-                    acc.add(Some(&o[2]), Some(&o[1]), None, ReasonKind::Incompatible, 25, t);
+                    acc.add(
+                        Some(&o[2]),
+                        Some(&o[1]),
+                        None,
+                        ReasonKind::Incompatible,
+                        25,
+                        t,
+                    );
                 }
             }
             continue;
         }
         if let Some(c) = FABRIC_REPLACE.captures(line) {
-            acc.add(Some(&c[2]), Some(&c[1]), None, ReasonKind::NamedByLoader, 20, t);
+            acc.add(
+                Some(&c[2]),
+                Some(&c[1]),
+                None,
+                ReasonKind::NamedByLoader,
+                20,
+                t,
+            );
             continue;
         }
 
@@ -547,17 +744,25 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
             if actual.contains("MISSING") {
                 acc.add(Some(by), None, None, ReasonKind::MissingDependency, 60, t);
                 if !Acc::is_core(dep) {
-                    out.hints.push(format!("{by} needs {dep} {range}, which is not installed"));
+                    out.hints
+                        .push(format!("{by} needs {dep} {range}, which is not installed"));
                 }
             } else {
                 acc.add(Some(by), None, None, ReasonKind::WrongVersion, 50, t);
-                out.hints.push(format!("{by} needs {dep} {range}, found {actual}"));
+                out.hints
+                    .push(format!("{by} needs {dep} {range}, found {actual}"));
             }
             continue;
         }
         if let Some(c) = FML_REQUIRES.captures(line) {
-            if line.contains("Failure message") || line.contains("Error during pre-loading") || line.contains("requires") {
-                let kind = if lines.get(i + 1).is_some_and(|n| n.contains("not installed")) {
+            if line.contains("Failure message")
+                || line.contains("Error during pre-loading")
+                || line.contains("requires")
+            {
+                let kind = if lines
+                    .get(i + 1)
+                    .is_some_and(|n| n.contains("not installed"))
+                {
                     ReasonKind::MissingDependency
                 } else {
                     ReasonKind::WrongVersion
@@ -565,7 +770,12 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
                 acc.add(Some(&c[1]), None, None, kind, 50, t);
                 if let Some(n) = lines.get(i + 1) {
                     if n.contains("Currently,") {
-                        out.hints.push(format!("{} {} {}", &c[1], "requires", c[2].to_string() + " " + &c[3]));
+                        out.hints.push(format!(
+                            "{} {} {}",
+                            &c[1],
+                            "requires",
+                            c[2].to_string() + " " + &c[3]
+                        ));
                     }
                 }
             }
@@ -574,7 +784,14 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
         // --- Mixin failures
         if let Some(c) = MIXIN_APPLY.captures(line) {
             acc.add(Some(&c[1]), None, None, ReasonKind::MixinFailed, 70, t);
-        } else if (t.contains("Mixin") || t.contains("mixin")) && (t.contains("fail") || t.contains("Invalid") || t.contains("cannot inject") || t.contains("FAILED") || t.contains("Critical injection failure")) && !t.starts_with("at ") {
+        } else if (t.contains("Mixin") || t.contains("mixin"))
+            && (t.contains("fail")
+                || t.contains("Invalid")
+                || t.contains("cannot inject")
+                || t.contains("FAILED")
+                || t.contains("Critical injection failure"))
+            && !t.starts_with("at ")
+        {
             if let Some(c) = MIXIN_FROM_MOD.captures(line) {
                 acc.add(Some(&c[1]), None, None, ReasonKind::MixinFailed, 50, t);
             } else if let Some(c) = MIXIN_CFG.captures(line) {
@@ -596,7 +813,14 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
         if t.starts_with("Suspected Mod") {
             in_suspected = !t.ends_with("NONE");
             if let Some(c) = SUSPECTED_INLINE.captures(t) {
-                acc.add(Some(&c[2]), Some(&c[1]), None, ReasonKind::NamedByLoader, 45, t);
+                acc.add(
+                    Some(&c[2]),
+                    Some(&c[1]),
+                    None,
+                    ReasonKind::NamedByLoader,
+                    45,
+                    t,
+                );
             }
             continue;
         }
@@ -604,7 +828,14 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
             if t.starts_with("Stacktrace:") || t.starts_with("--") {
                 in_suspected = false;
             } else if let Some(c) = SUSPECTED_ENTRY.captures(line) {
-                acc.add(Some(&c[2]), Some(&c[1]), None, ReasonKind::NamedByLoader, 45, t);
+                acc.add(
+                    Some(&c[2]),
+                    Some(&c[1]),
+                    None,
+                    ReasonKind::NamedByLoader,
+                    45,
+                    t,
+                );
                 continue;
             } else {
                 continue; // detail lines of the suspected list
@@ -616,16 +847,32 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
         }
         if let Some(id) = &cur_mod_section {
             if let Some(c) = MOD_FILE.captures(t) {
-                let file = c[1].trim().rsplit(['/', '\\']).next().unwrap_or("").to_string();
+                let file = c[1]
+                    .trim()
+                    .rsplit(['/', '\\'])
+                    .next()
+                    .unwrap_or("")
+                    .to_string();
                 acc.files.insert(id.clone(), file);
             }
             if t.starts_with("Failure message:") {
                 let id = id.clone();
                 let file = acc.files.get(&id).cloned();
-                acc.add(Some(&id), None, file.as_deref(), ReasonKind::NamedByLoader, 50, t);
+                acc.add(
+                    Some(&id),
+                    None,
+                    file.as_deref(),
+                    ReasonKind::NamedByLoader,
+                    50,
+                    t,
+                );
                 if t.contains("requires") {
                     if let Some(n) = lines.get(i + 1) {
-                        out.hints.push(format!("{} — {}", t.trim_start_matches("Failure message:").trim(), n.trim()));
+                        out.hints.push(format!(
+                            "{} — {}",
+                            t.trim_start_matches("Failure message:").trim(),
+                            n.trim()
+                        ));
                     }
                 }
             }
@@ -668,13 +915,29 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
                 continue;
             }
             if let Some(c) = MIXIN_HANDLER.captures(t) {
-                acc.add(Some(&c[1]), None, None, ReasonKind::StackFrame, 15 * weight, t);
+                acc.add(
+                    Some(&c[1]),
+                    None,
+                    None,
+                    ReasonKind::StackFrame,
+                    15 * weight,
+                    t,
+                );
             }
             if let Some(c) = TRANSFORMER.captures(t) {
-                acc.add(Some(&c[1]), None, None, ReasonKind::StackFrame, 6 * weight, t);
+                acc.add(
+                    Some(&c[1]),
+                    None,
+                    None,
+                    ReasonKind::StackFrame,
+                    6 * weight,
+                    t,
+                );
                 continue;
             }
-            let Some(fc) = FRAME.captures(t) else { continue };
+            let Some(fc) = FRAME.captures(t) else {
+                continue;
+            };
             let class = fc[1].to_string();
             // "at ...callback.X" (elided package) or core code
             if class.starts_with('.') || CORE_PACKAGES.iter().any(|p| class.starts_with(p)) {
@@ -686,14 +949,33 @@ pub fn analyze(text: &str, index: &ModIndex, lock: &ModsLock) -> CrashAnalysis {
                     .by_file(&jar)
                     .map(|m| m.mod_id.clone())
                     .or_else(|| lock.find_file(Kind::Mod, &jar).map(|e| e.slug.clone()))
-                    .or_else(|| acc.files.iter().find(|(_, f)| **f == jar).map(|(id, _)| id.clone()))
+                    .or_else(|| {
+                        acc.files
+                            .iter()
+                            .find(|(_, f)| **f == jar)
+                            .map(|(id, _)| id.clone())
+                    })
                     .or_else(|| acc.class_owner(&class, false))
                     .unwrap_or_else(|| id_from_jar(&jar));
-                acc.add(Some(&id), None, Some(&jar), ReasonKind::StackFrame, 6 * weight, t);
+                acc.add(
+                    Some(&id),
+                    None,
+                    Some(&jar),
+                    ReasonKind::StackFrame,
+                    6 * weight,
+                    t,
+                );
                 continue;
             }
             if let Some(owner) = acc.class_owner(&class, true) {
-                acc.add(Some(&owner), None, None, ReasonKind::StackFrame, 5 * weight, t);
+                acc.add(
+                    Some(&owner),
+                    None,
+                    None,
+                    ReasonKind::StackFrame,
+                    5 * weight,
+                    t,
+                );
             }
         }
     }
@@ -711,7 +993,12 @@ fn id_from_jar(jar: &str) -> String {
     let b = base.as_bytes();
     for i in 0..b.len() {
         if (b[i] == b'-' || b[i] == b'_' || b[i] == b'+')
-            && b.get(i + 1).is_some_and(|c| c.is_ascii_digit() || (*c == b'v' && b.get(i + 2).is_some_and(|d| d.is_ascii_digit())) || *c == b'[' || *c == b'(')
+            && b.get(i + 1).is_some_and(|c| {
+                c.is_ascii_digit()
+                    || (*c == b'v' && b.get(i + 2).is_some_and(|d| d.is_ascii_digit()))
+                    || *c == b'['
+                    || *c == b'('
+            })
         {
             return base[..i].to_string();
         }
@@ -735,7 +1022,9 @@ pub fn analyze_instance(target: &Target, include_crash_report: bool) -> Result<C
     let mut text = String::new();
     if include_crash_report {
         if let Some(p) = latest_crash_report(&target.game_dir) {
-            text.push_str(&String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()));
+            text.push_str(&String::from_utf8_lossy(
+                &std::fs::read(&p).unwrap_or_default(),
+            ));
             text.push('\n');
         }
     }

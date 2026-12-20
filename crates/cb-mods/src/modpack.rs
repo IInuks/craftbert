@@ -47,7 +47,9 @@ pub struct ImportOptions {
 
 impl Default for ImportOptions {
     fn default() -> Self {
-        ImportOptions { include_optional: true }
+        ImportOptions {
+            include_optional: true,
+        }
     }
 }
 
@@ -193,7 +195,9 @@ fn parse_pack(path: &Path) -> Result<Parsed> {
     if let Some(b) = read_entry(&mut zip, "manifest.json")? {
         return Ok(Parsed::Cf(serde_json::from_slice(&b)?));
     }
-    Err(Error::InvalidPack("neither modrinth.index.json nor manifest.json found".into()))
+    Err(Error::InvalidPack(
+        "neither modrinth.index.json nor manifest.json found".into(),
+    ))
 }
 
 fn mr_info(idx: &MrIndex) -> Result<PackInfo> {
@@ -236,7 +240,10 @@ fn cf_info(m: &CfManifest) -> PackInfo {
         .find(|l| l.primary)
         .or(m.minecraft.mod_loaders.first());
     let (loader, loader_version) = match ml.and_then(|l| l.id.split_once('-')) {
-        Some((name, ver)) => (LoaderKind::from_name(name).unwrap_or_default(), Some(ver.to_string())),
+        Some((name, ver)) => (
+            LoaderKind::from_name(name).unwrap_or_default(),
+            Some(ver.to_string()),
+        ),
         None => (LoaderKind::Vanilla, None),
     };
     PackInfo {
@@ -262,7 +269,11 @@ pub fn inspect_pack(path: &Path) -> Result<PackInfo> {
 
 /// Extracts `<prefix>/...` entries into the game dir. Returns (count, lock entries for
 /// files in content folders).
-fn extract_overrides(pack: &Path, prefixes: &[String], game_dir: &Path) -> Result<(usize, Vec<LockEntry>)> {
+fn extract_overrides(
+    pack: &Path,
+    prefixes: &[String],
+    game_dir: &Path,
+) -> Result<(usize, Vec<LockEntry>)> {
     let mut zip = open_zip(pack)?;
     let mut count = 0;
     let mut entries = Vec::new();
@@ -271,7 +282,9 @@ fn extract_overrides(pack: &Path, prefixes: &[String], game_dir: &Path) -> Resul
         for i in 0..zip.len() {
             let mut f = zip.by_index(i)?;
             let name = f.name().to_string();
-            let Some(rel) = name.strip_prefix(&pre) else { continue };
+            let Some(rel) = name.strip_prefix(&pre) else {
+                continue;
+            };
             if rel.is_empty() || f.is_dir() {
                 continue;
             }
@@ -289,10 +302,11 @@ fn extract_overrides(pack: &Path, prefixes: &[String], game_dir: &Path) -> Resul
                 if rel_path.components().count() == 2 {
                     let h = hash_bytes(&buf);
                     let filename = rel_path.file_name().unwrap().to_string_lossy().to_string();
-                    let (filename, enabled) = match filename.strip_suffix(crate::lock::DISABLED_SUFFIX) {
-                        Some(b) => (b.to_string(), false),
-                        None => (filename, true),
-                    };
+                    let (filename, enabled) =
+                        match filename.strip_suffix(crate::lock::DISABLED_SUFFIX) {
+                            Some(b) => (b.to_string(), false),
+                            None => (filename, true),
+                        };
                     entries.push(local_entry(filename, kind, h, enabled));
                 }
             }
@@ -301,7 +315,12 @@ fn extract_overrides(pack: &Path, prefixes: &[String], game_dir: &Path) -> Resul
     Ok((count, entries))
 }
 
-fn local_entry(filename: String, kind: Kind, h: crate::source::LocalHashes, enabled: bool) -> LockEntry {
+fn local_entry(
+    filename: String,
+    kind: Kind,
+    h: crate::source::LocalHashes,
+    enabled: bool,
+) -> LockEntry {
     LockEntry {
         source: SourceId::Local,
         project_id: String::new(),
@@ -373,7 +392,11 @@ impl Mods {
             if !seen_paths.insert(rel.clone()) {
                 continue;
             }
-            let client = f.env.as_ref().map(|e| e.client.as_str()).unwrap_or("required");
+            let client = f
+                .env
+                .as_ref()
+                .map(|e| e.client.as_str())
+                .unwrap_or("required");
             if client == "unsupported" || (client == "optional" && !opts.include_optional) {
                 skipped.push(f.path.clone());
                 continue;
@@ -414,7 +437,9 @@ impl Mods {
                 current: f.path.clone(),
             });
             let rel_s = rel.to_string_lossy().replace('\\', "/");
-            let Some(kind) = Kind::from_folder(&rel_s) else { continue };
+            let Some(kind) = Kind::from_folder(&rel_s) else {
+                continue;
+            };
             if rel.components().count() != 2 {
                 continue;
             }
@@ -447,7 +472,10 @@ impl Mods {
         // titles/slugs (best effort)
         if let Ok(projects) = self.modrinth.projects(&mr_ids).await {
             for e in &mut lock.entries {
-                if let Some(p) = projects.iter().find(|p| p.id == e.project_id && e.source == SourceId::Modrinth) {
+                if let Some(p) = projects
+                    .iter()
+                    .find(|p| p.id == e.project_id && e.source == SourceId::Modrinth)
+                {
                     e.title = p.title.clone();
                     e.slug = p.slug.clone();
                 }
@@ -456,7 +484,11 @@ impl Mods {
         let pack_owned = pack.to_path_buf();
         let game_dir = target.game_dir.clone();
         let (overrides, local) = tokio::task::spawn_blocking(move || {
-            extract_overrides(&pack_owned, &["overrides".into(), "client-overrides".into()], &game_dir)
+            extract_overrides(
+                &pack_owned,
+                &["overrides".into(), "client-overrides".into()],
+                &game_dir,
+            )
         })
         .await
         .map_err(|e| Error::Other(e.to_string()))??;
@@ -475,7 +507,13 @@ impl Mods {
         })
     }
 
-    async fn import_cf(&self, pack: &Path, m: CfManifest, target: &Target, progress: ProgressFn<'_>) -> Result<ImportReport> {
+    async fn import_cf(
+        &self,
+        pack: &Path,
+        m: CfManifest,
+        target: &Target,
+        progress: ProgressFn<'_>,
+    ) -> Result<ImportReport> {
         let info = cf_info(&m);
         let cf = &self.curseforge;
         if !cf.is_enabled() {
@@ -494,7 +532,10 @@ impl Mods {
             .map(|f| f.file_id)
             .collect();
         let files = cf.files(&ids).await?;
-        let project_ids: Vec<u64> = files.iter().filter_map(|v| v.project_id.parse().ok()).collect();
+        let project_ids: Vec<u64> = files
+            .iter()
+            .filter_map(|v| v.project_id.parse().ok())
+            .collect();
         let projects: HashMap<String, crate::curseforge::CfMod> = cf
             .mods(&project_ids)
             .await?
@@ -504,7 +545,9 @@ impl Mods {
         let mut manual = Vec::new();
         let mut jobs = Vec::new();
         for v in &files {
-            let Some(file) = v.primary_file() else { continue };
+            let Some(file) = v.primary_file() else {
+                continue;
+            };
             let proj = projects.get(&v.project_id);
             let kind = kind_for_class(proj.and_then(|p| p.class_id));
             let title = proj.map(|p| p.name.clone()).unwrap_or_default();
@@ -516,36 +559,49 @@ impl Mods {
                     filename: file.filename.clone(),
                     kind,
                     page_url: proj
-                        .map(|p| format!("https://www.curseforge.com/minecraft/mc-mods/{}/files/{}", p.slug, v.id))
+                        .map(|p| {
+                            format!(
+                                "https://www.curseforge.com/minecraft/mc-mods/{}/files/{}",
+                                p.slug, v.id
+                            )
+                        })
                         .unwrap_or_default(),
                 });
                 continue;
             }
-            jobs.push((v, file, kind, title, proj.map(|p| p.slug.clone()).unwrap_or_default()));
+            jobs.push((
+                v,
+                file,
+                kind,
+                title,
+                proj.map(|p| p.slug.clone()).unwrap_or_default(),
+            ));
         }
         let total = jobs.len();
         let http = &self.http;
-        let mut stream = futures::stream::iter(jobs.into_iter().map(|(v, file, kind, title, slug)| async move {
-            let name = crate::install::safe_name(&file.filename)?;
-            let dest = target.folder(kind).join(name);
-            download_verified(http, file.url.as_deref().unwrap(), &dest, &file.hashes).await?;
-            Ok::<_, Error>(LockEntry {
-                source: SourceId::CurseForge,
-                project_id: v.project_id.clone(),
-                version_id: v.id.clone(),
-                version_number: v.version_number.clone(),
-                title,
-                slug,
-                filename: file.filename.clone(),
-                kind,
-                hashes: file.hashes.clone(),
-                url: file.url.clone(),
-                enabled: true,
-                set: None,
-                required_by: vec![],
-                dependencies: vec![],
-            })
-        }))
+        let mut stream = futures::stream::iter(jobs.into_iter().map(
+            |(v, file, kind, title, slug)| async move {
+                let name = crate::install::safe_name(&file.filename)?;
+                let dest = target.folder(kind).join(name);
+                download_verified(http, file.url.as_deref().unwrap(), &dest, &file.hashes).await?;
+                Ok::<_, Error>(LockEntry {
+                    source: SourceId::CurseForge,
+                    project_id: v.project_id.clone(),
+                    version_id: v.id.clone(),
+                    version_number: v.version_number.clone(),
+                    title,
+                    slug,
+                    filename: file.filename.clone(),
+                    kind,
+                    hashes: file.hashes.clone(),
+                    url: file.url.clone(),
+                    enabled: true,
+                    set: None,
+                    required_by: vec![],
+                    dependencies: vec![],
+                })
+            },
+        ))
         .buffer_unordered(6);
         let mut lock = ModsLock::load(&target.lock_path)?;
         let mut done = 0;
@@ -563,10 +619,11 @@ impl Mods {
         let pack_owned = pack.to_path_buf();
         let game_dir = target.game_dir.clone();
         let prefix = m.overrides.clone();
-        let (overrides, local) =
-            tokio::task::spawn_blocking(move || extract_overrides(&pack_owned, &[prefix], &game_dir))
-                .await
-                .map_err(|e| Error::Other(e.to_string()))??;
+        let (overrides, local) = tokio::task::spawn_blocking(move || {
+            extract_overrides(&pack_owned, &[prefix], &game_dir)
+        })
+        .await
+        .map_err(|e| Error::Other(e.to_string()))??;
         for e in local {
             if lock.find_file(e.kind, &e.filename).is_none() {
                 lock.upsert(e);
@@ -629,24 +686,32 @@ pub fn export_mrpack(target: &Target, out: &Path, opts: &ExportOptions) -> Resul
             Some(v) => {
                 deps.insert(k.to_string(), v.clone());
             }
-            None => report.warnings.push(format!("no loader version known for {k}")),
+            None => report
+                .warnings
+                .push(format!("no loader version known for {k}")),
         }
     }
     let file = std::fs::File::create(out).ctx(out)?;
     let mut zip = zip::ZipWriter::new(file);
-    let zopts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    let zopts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
     let mut files = Vec::new();
     for e in lock.entries.iter().filter(|e| e.enabled) {
         let path = target.game_dir.join(e.rel_path());
         let data = match std::fs::read(&path) {
             Ok(d) => d,
             Err(_) => {
-                report.warnings.push(format!("{} is missing on disk", e.filename));
+                report
+                    .warnings
+                    .push(format!("{} is missing on disk", e.filename));
                 continue;
             }
         };
         let rel = format!("{}/{}", e.kind.folder(), e.filename);
-        let url = e.url.as_ref().filter(|u| ALLOWED_HOSTS.iter().any(|h| u.starts_with(h)));
+        let url = e
+            .url
+            .as_ref()
+            .filter(|u| ALLOWED_HOSTS.iter().any(|h| u.starts_with(h)));
         match url {
             Some(u) => {
                 let h = hash_bytes(&data);
@@ -675,7 +740,12 @@ pub fn export_mrpack(target: &Target, out: &Path, opts: &ExportOptions) -> Resul
     for inc in &opts.include {
         let rel = safe_rel_path(inc)?;
         let src = target.game_dir.join(&rel);
-        add_tree(&mut zip, &src, &format!("overrides/{}", rel.to_string_lossy()), zopts)?;
+        add_tree(
+            &mut zip,
+            &src,
+            &format!("overrides/{}", rel.to_string_lossy()),
+            zopts,
+        )?;
     }
     let index = MrIndex {
         format_version: 1,
@@ -687,7 +757,8 @@ pub fn export_mrpack(target: &Target, out: &Path, opts: &ExportOptions) -> Resul
         dependencies: deps,
     };
     zip.start_file("modrinth.index.json", zopts)?;
-    zip.write_all(&serde_json::to_vec_pretty(&index)?).ctx(out)?;
+    zip.write_all(&serde_json::to_vec_pretty(&index)?)
+        .ctx(out)?;
     zip.finish()?;
     Ok(report)
 }
@@ -703,10 +774,18 @@ fn add_tree(
         Err(_) => return Ok(()),
     };
     if meta.is_dir() {
-        let mut ents: Vec<_> = std::fs::read_dir(src).ctx(src)?.collect::<std::io::Result<_>>().ctx(src)?;
+        let mut ents: Vec<_> = std::fs::read_dir(src)
+            .ctx(src)?
+            .collect::<std::io::Result<_>>()
+            .ctx(src)?;
         ents.sort_by_key(|e| e.file_name());
         for e in ents {
-            add_tree(zip, &e.path(), &format!("{name}/{}", e.file_name().to_string_lossy()), opts)?;
+            add_tree(
+                zip,
+                &e.path(),
+                &format!("{name}/{}", e.file_name().to_string_lossy()),
+                opts,
+            )?;
         }
     } else {
         zip.start_file(name.replace('\\', "/"), opts)?;
@@ -724,7 +803,8 @@ mod tests {
         let f = std::fs::File::create(path).unwrap();
         let mut z = zip::ZipWriter::new(f);
         for (n, d) in entries {
-            z.start_file(*n, zip::write::SimpleFileOptions::default()).unwrap();
+            z.start_file(*n, zip::write::SimpleFileOptions::default())
+                .unwrap();
             z.write_all(d).unwrap();
         }
         z.finish().unwrap();
@@ -763,7 +843,8 @@ mod tests {
     async fn import_mrpack_overrides_only_and_zip_slip() {
         let dir = tempfile::tempdir().unwrap();
         let p = dir.path().join("p.mrpack");
-        let index = br#"{"formatVersion":1,"game":"minecraft","versionId":"1","name":"T","files":[],
+        let index =
+            br#"{"formatVersion":1,"game":"minecraft","versionId":"1","name":"T","files":[],
             "dependencies":{"minecraft":"1.21.4","fabric-loader":"0.16.10"}}"#;
         write_zip(
             &p,
@@ -776,10 +857,16 @@ mod tests {
         );
         let t = Target::new(dir.path().join("inst"), "", LoaderKind::Vanilla, None);
         let m = Mods::new(Default::default());
-        let r = m.import_pack(&p, &t, &Default::default(), &crate::install::no_progress).await.unwrap();
+        let r = m
+            .import_pack(&p, &t, &Default::default(), &crate::install::no_progress)
+            .await
+            .unwrap();
         assert_eq!(r.info.loader, LoaderKind::Fabric);
         assert_eq!(r.overrides, 3);
-        assert_eq!(std::fs::read(t.game_dir.join("config/a.txt")).unwrap(), b"a");
+        assert_eq!(
+            std::fs::read(t.game_dir.join("config/a.txt")).unwrap(),
+            b"a"
+        );
         assert!(t.game_dir.join("options.txt").is_file());
         let lock = ModsLock::load(&t.lock_path).unwrap();
         assert_eq!(lock.entries.len(), 1);
@@ -787,11 +874,21 @@ mod tests {
 
         // export → re-inspect; local jar embedded, config included
         let out = dir.path().join("out.mrpack");
-        let t2 = Target { mc_version: "1.21.4".into(), loader: LoaderKind::Fabric, loader_version: Some("0.16.10".into()), ..t.clone() };
+        let t2 = Target {
+            mc_version: "1.21.4".into(),
+            loader: LoaderKind::Fabric,
+            loader_version: Some("0.16.10".into()),
+            ..t.clone()
+        };
         let rep = export_mrpack(
             &t2,
             &out,
-            &ExportOptions { name: "X".into(), version: "2".into(), summary: None, include: vec!["config".into()] },
+            &ExportOptions {
+                name: "X".into(),
+                version: "2".into(),
+                summary: None,
+                include: vec!["config".into()],
+            },
         )
         .unwrap();
         assert_eq!(rep.embedded, vec!["mods/local.jar".to_string()]);
@@ -799,12 +896,28 @@ mod tests {
         assert_eq!(info.name, "X");
         assert_eq!(info.loader_version.as_deref(), Some("0.16.10"));
         let mut z = open_zip(&out).unwrap();
-        assert!(read_entry(&mut z, "overrides/config/a.txt").unwrap().is_some());
+        assert!(read_entry(&mut z, "overrides/config/a.txt")
+            .unwrap()
+            .is_some());
 
         let evil = dir.path().join("evil.mrpack");
-        write_zip(&evil, &[("modrinth.index.json", index), ("overrides/../../escape.txt", b"x")]);
+        write_zip(
+            &evil,
+            &[
+                ("modrinth.index.json", index),
+                ("overrides/../../escape.txt", b"x"),
+            ],
+        );
         let t3 = Target::new(dir.path().join("inst3"), "", LoaderKind::Vanilla, None);
-        let err = m.import_pack(&evil, &t3, &Default::default(), &crate::install::no_progress).await.unwrap_err();
+        let err = m
+            .import_pack(
+                &evil,
+                &t3,
+                &Default::default(),
+                &crate::install::no_progress,
+            )
+            .await
+            .unwrap_err();
         assert!(matches!(err, Error::UnsafePath(_)), "{err}");
         assert!(!dir.path().join("escape.txt").exists());
     }

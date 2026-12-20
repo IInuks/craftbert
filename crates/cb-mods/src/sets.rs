@@ -125,7 +125,9 @@ impl ModSet {
     }
 
     pub fn contains(&self, source: SourceId, project_id: &str) -> bool {
-        self.items.iter().any(|i| i.source == source && i.project_id == project_id)
+        self.items
+            .iter()
+            .any(|i| i.source == source && i.project_id == project_id)
     }
 }
 
@@ -158,7 +160,10 @@ impl Mods {
         plan.remove = lock
             .entries
             .iter()
-            .filter(|e| e.set.as_deref() == Some(set.name.as_str()) && !set.contains(e.source, &e.project_id))
+            .filter(|e| {
+                e.set.as_deref() == Some(set.name.as_str())
+                    && !set.contains(e.source, &e.project_id)
+            })
             .cloned()
             .collect();
         Ok(plan)
@@ -232,7 +237,10 @@ mod tests {
             }],
         };
         // all members installed → no network needed
-        let plan = Mods::new(Default::default()).plan_set(&t, &set).await.unwrap();
+        let plan = Mods::new(Default::default())
+            .plan_set(&t, &set)
+            .await
+            .unwrap();
         assert!(plan.items.is_empty());
         assert_eq!(plan.remove.len(), 1);
         assert_eq!(plan.remove[0].project_id, "b");

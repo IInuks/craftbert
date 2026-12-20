@@ -57,7 +57,11 @@ pub async fn download_verified(http: &Http, url: &str, dest: &Path, hashes: &Has
     }
     static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let part = PathBuf::from(format!("{}.{}-{n}.part", dest.display(), std::process::id()));
+    let part = PathBuf::from(format!(
+        "{}.{}-{n}.part",
+        dest.display(),
+        std::process::id()
+    ));
     let resp = http.send("download", |c| c.get(url)).await?;
     let mut file = tokio::fs::File::create(&part).await.ctx(&part)?;
     let mut s1 = sha1::Sha1::new();
@@ -96,17 +100,27 @@ impl Mods {
     /// Executes a plan: downloads all items (parallel, hash-checked), replaces upgraded
     /// files, removes `plan.remove`, updates `mods.lock.toml`.
     /// Conflicts/missing entries are not checked here — the UI decides (see `InstallPlan::is_clean`).
-    pub async fn apply(&self, plan: &InstallPlan, target: &Target, progress: ProgressFn<'_>) -> Result<ApplyReport> {
+    pub async fn apply(
+        &self,
+        plan: &InstallPlan,
+        target: &Target,
+        progress: ProgressFn<'_>,
+    ) -> Result<ApplyReport> {
         let mut lock = ModsLock::load(&target.lock_path)?;
         let total = plan.items.len();
         let mut report = ApplyReport::default();
 
         // Keep the disabled state of upgraded entries.
         let downloads = plan.items.iter().map(|item| {
-            let old = lock.find(item.source, &item.project_id).cloned().or_else(|| match &item.action {
-                PlanAction::Upgrade { from_filename, .. } => lock.find_file(item.kind, from_filename).cloned(),
-                PlanAction::Install => None,
-            });
+            let old = lock
+                .find(item.source, &item.project_id)
+                .cloned()
+                .or_else(|| match &item.action {
+                    PlanAction::Upgrade { from_filename, .. } => {
+                        lock.find_file(item.kind, from_filename).cloned()
+                    }
+                    PlanAction::Install => None,
+                });
             let enabled = old.as_ref().is_none_or(|o| o.enabled);
             let http = self.http.clone();
             async move {
@@ -116,7 +130,9 @@ impl Mods {
                 if !enabled {
                     dest = folder.join(format!("{name}{DISABLED_SUFFIX}"));
                 }
-                let url = item.file.url.as_deref().ok_or_else(|| Error::Other(format!("{} needs a manual download", item.title)))?;
+                let url = item.file.url.as_deref().ok_or_else(|| {
+                    Error::Other(format!("{} needs a manual download", item.title))
+                })?;
                 download_verified(&http, url, &dest, &item.file.hashes).await?;
                 Ok::<_, Error>((item, old, enabled))
             }
@@ -139,7 +155,11 @@ impl Mods {
         for (item, old, enabled) in results {
             let mut required_by = item.required_by.clone();
             // only directly requested items belong to the set, not their dependencies
-            let mut set = if item.required_by.is_empty() { plan.set.clone() } else { None };
+            let mut set = if item.required_by.is_empty() {
+                plan.set.clone()
+            } else {
+                None
+            };
             if let Some(old) = &old {
                 // remove the old file if the name changed
                 if old.filename != item.file.filename || old.kind != item.kind {
@@ -209,7 +229,11 @@ pub fn set_enabled(target: &Target, kind: Kind, filename: &str, enabled: bool) -
         return Err(Error::NotFound(format!("{}", on.display())));
     }
     let mut lock = ModsLock::load(&target.lock_path)?;
-    if let Some(e) = lock.entries.iter_mut().find(|e| e.kind == kind && e.filename == base) {
+    if let Some(e) = lock
+        .entries
+        .iter_mut()
+        .find(|e| e.kind == kind && e.filename == base)
+    {
         e.enabled = enabled;
         lock.save(&target.lock_path)?;
     }
@@ -221,7 +245,10 @@ pub fn remove(target: &Target, kind: Kind, filename: &str) -> Result<RemoveRepor
     let base = filename.strip_suffix(DISABLED_SUFFIX).unwrap_or(filename);
     safe_name(base)?;
     let folder = target.folder(kind);
-    for p in [folder.join(base), folder.join(format!("{base}{DISABLED_SUFFIX}"))] {
+    for p in [
+        folder.join(base),
+        folder.join(format!("{base}{DISABLED_SUFFIX}")),
+    ] {
         if p.exists() {
             std::fs::remove_file(&p).ctx(&p)?;
         }

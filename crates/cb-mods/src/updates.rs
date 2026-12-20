@@ -37,8 +37,11 @@ impl Mods {
         let lock = ModsLock::load(&target.lock_path)?;
         let mut out = Vec::new();
         for src in [SourceId::Modrinth, SourceId::CurseForge] {
-            let Ok(source) = self.source(src) else { continue };
-            let entries: Vec<&LockEntry> = lock.entries.iter().filter(|e| e.source == src).collect();
+            let Ok(source) = self.source(src) else {
+                continue;
+            };
+            let entries: Vec<&LockEntry> =
+                lock.entries.iter().filter(|e| e.source == src).collect();
             if entries.is_empty() {
                 continue;
             }
@@ -69,7 +72,10 @@ impl Mods {
     pub async fn plan_updates(&self, target: &Target, updates: &[Update]) -> Result<InstallPlan> {
         let reqs: Vec<ResolveRequest> = updates
             .iter()
-            .map(|u| ResolveRequest::new(u.entry.source, &u.entry.project_id).with_version(&u.new_version.id))
+            .map(|u| {
+                ResolveRequest::new(u.entry.source, &u.entry.project_id)
+                    .with_version(&u.new_version.id)
+            })
             .collect();
         self.resolve(target, &reqs).await
     }
@@ -96,7 +102,11 @@ impl Mods {
                     Some(b) => (b.to_string(), false),
                     None => (name.clone(), true),
                 };
-                let ok_ext = if kind == Kind::Mod { base.ends_with(".jar") } else { base.ends_with(".zip") };
+                let ok_ext = if kind == Kind::Mod {
+                    base.ends_with(".jar")
+                } else {
+                    base.ends_with(".zip")
+                };
                 if !ok_ext || lock.find_file(kind, &base).is_some() {
                     continue;
                 }
@@ -119,8 +129,12 @@ impl Mods {
             }
         }
         for src in [SourceId::Modrinth, SourceId::CurseForge] {
-            let Ok(source) = self.source(src) else { continue };
-            let idx: Vec<usize> = (0..found.len()).filter(|&i| found[i].0.version.is_none()).collect();
+            let Ok(source) = self.source(src) else {
+                continue;
+            };
+            let idx: Vec<usize> = (0..found.len())
+                .filter(|&i| found[i].0.version.is_none())
+                .collect();
             if idx.is_empty() {
                 break;
             }
@@ -150,9 +164,16 @@ impl Mods {
                     }
                 }
                 if adopt {
-                    for (f, _) in found.iter().filter(|(f, _)| f.version.as_ref().is_some_and(|v| v.source == src)) {
+                    for (f, _) in found
+                        .iter()
+                        .filter(|(f, _)| f.version.as_ref().is_some_and(|v| v.source == src))
+                    {
                         let v = f.version.as_ref().unwrap();
-                        let slug = projects.iter().find(|p| p.id == v.project_id).map(|p| p.slug.clone()).unwrap_or_default();
+                        let slug = projects
+                            .iter()
+                            .find(|p| p.id == v.project_id)
+                            .map(|p| p.slug.clone())
+                            .unwrap_or_default();
                         lock.upsert(LockEntry {
                             source: src,
                             project_id: v.project_id.clone(),
@@ -163,7 +184,11 @@ impl Mods {
                             filename: f.filename.clone(),
                             kind: f.kind,
                             hashes: f.hashes.clone(),
-                            url: v.files.iter().find(|x| x.filename == f.filename).and_then(|x| x.url.clone()),
+                            url: v
+                                .files
+                                .iter()
+                                .find(|x| x.filename == f.filename)
+                                .and_then(|x| x.url.clone()),
                             enabled: f.enabled,
                             set: None,
                             required_by: vec![],
@@ -171,7 +196,12 @@ impl Mods {
                                 .dependencies
                                 .iter()
                                 .filter(|d| d.kind != DependencyKind::Embedded)
-                                .filter_map(|d| Some(LockDep { project_id: d.project_id.clone()?, kind: d.kind }))
+                                .filter_map(|d| {
+                                    Some(LockDep {
+                                        project_id: d.project_id.clone()?,
+                                        kind: d.kind,
+                                    })
+                                })
                                 .collect(),
                         });
                     }

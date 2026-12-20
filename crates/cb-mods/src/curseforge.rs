@@ -81,7 +81,11 @@ impl CurseForge {
         self.key.as_deref().ok_or(Error::SourceDisabled(NAME))
     }
 
-    async fn get<T: serde::de::DeserializeOwned>(&self, path: &str, query: &[(&str, String)]) -> Result<T> {
+    async fn get<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+    ) -> Result<T> {
         let key = self.key()?;
         let url = format!("{}{}", self.base, path);
         let r: Data<T> = self
@@ -95,7 +99,11 @@ impl CurseForge {
         Ok(r.data)
     }
 
-    async fn post<T: serde::de::DeserializeOwned>(&self, path: &str, body: &serde_json::Value) -> Result<T> {
+    async fn post<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &serde_json::Value,
+    ) -> Result<T> {
         let key = self.key()?;
         let url = format!("{}{}", self.base, path);
         let r: Data<T> = self
@@ -115,7 +123,10 @@ impl CurseForge {
             let cats: Vec<CfCategory> = self
                 .get(
                     "/v1/categories",
-                    &[("gameId", GAME_ID.to_string()), ("classId", class.to_string())],
+                    &[
+                        ("gameId", GAME_ID.to_string()),
+                        ("classId", class.to_string()),
+                    ],
                 )
                 .await?;
             let map = cats
@@ -125,7 +136,10 @@ impl CurseForge {
             slot.insert(map);
         }
         let map = &cache[&class];
-        Ok(names.iter().filter_map(|n| map.get(&norm(n)).copied()).collect())
+        Ok(names
+            .iter()
+            .filter_map(|n| map.get(&norm(n)).copied())
+            .collect())
     }
 
     /// Mods by id (bulk).
@@ -133,7 +147,8 @@ impl CurseForge {
         if ids.is_empty() {
             return Ok(vec![]);
         }
-        self.post("/v1/mods", &json!({ "modIds": ids, "filterPcOnly": true })).await
+        self.post("/v1/mods", &json!({ "modIds": ids, "filterPcOnly": true }))
+            .await
     }
 
     /// Files by id (bulk), e.g. for CurseForge modpack manifests.
@@ -143,7 +158,9 @@ impl CurseForge {
         }
         let mut out = Vec::new();
         for chunk in ids.chunks(500) {
-            let files: Vec<CfFile> = self.post("/v1/mods/files", &json!({ "fileIds": chunk })).await?;
+            let files: Vec<CfFile> = self
+                .post("/v1/mods/files", &json!({ "fileIds": chunk }))
+                .await?;
             out.extend(files.into_iter().map(CfFile::into_version));
         }
         Ok(out)
@@ -217,7 +234,10 @@ impl ModSource for CurseForge {
         } else {
             // slug lookup
             let found: Vec<CfMod> = self
-                .get("/v1/mods/search", &[("gameId", GAME_ID.to_string()), ("slug", id.to_string())])
+                .get(
+                    "/v1/mods/search",
+                    &[("gameId", GAME_ID.to_string()), ("slug", id.to_string())],
+                )
                 .await?;
             found
                 .into_iter()
@@ -298,8 +318,11 @@ impl ModSource for CurseForge {
     }
 
     async fn changelog(&self, project_id: &str, version_id: &str) -> Result<String> {
-        self.get(&format!("/v1/mods/{project_id}/files/{version_id}/changelog"), &[])
-            .await
+        self.get(
+            &format!("/v1/mods/{project_id}/files/{version_id}/changelog"),
+            &[],
+        )
+        .await
     }
 
     async fn identify(&self, files: &[LocalHashes]) -> Result<Vec<Option<Version>>> {
@@ -308,7 +331,10 @@ impl ModSource for CurseForge {
         }
         let fps: Vec<u32> = files.iter().map(|f| f.murmur2).collect();
         let res: CfFingerprints = self
-            .post(&format!("/v1/fingerprints/{GAME_ID}"), &json!({ "fingerprints": fps }))
+            .post(
+                &format!("/v1/fingerprints/{GAME_ID}"),
+                &json!({ "fingerprints": fps }),
+            )
             .await?;
         let mut by_fp: HashMap<u32, Version> = HashMap::new();
         for m in res.exact_matches {
@@ -316,7 +342,10 @@ impl ModSource for CurseForge {
                 by_fp.insert(fp, m.file.into_version());
             }
         }
-        Ok(files.iter().map(|f| by_fp.get(&f.murmur2).cloned()).collect())
+        Ok(files
+            .iter()
+            .map(|f| by_fp.get(&f.murmur2).cloned())
+            .collect())
     }
 }
 
@@ -455,7 +484,13 @@ impl CfMod {
         self.links
             .as_ref()
             .and_then(|l| l.website_url.clone())
-            .unwrap_or_else(|| format!("https://www.curseforge.com/minecraft/{}/{}", url_segment(kind), self.slug))
+            .unwrap_or_else(|| {
+                format!(
+                    "https://www.curseforge.com/minecraft/{}/{}",
+                    url_segment(kind),
+                    self.slug
+                )
+            })
     }
 
     fn mc_versions(&self) -> Vec<String> {
@@ -483,7 +518,11 @@ impl CfMod {
             mc_versions: self.mc_versions(),
             title: self.name,
             slug: self.slug,
-            author: self.authors.first().map(|a| a.name.clone()).unwrap_or_default(),
+            author: self
+                .authors
+                .first()
+                .map(|a| a.name.clone())
+                .unwrap_or_default(),
             description: self.summary,
             icon_url: self.logo.and_then(|l| l.thumbnail_url.or(l.url)),
             downloads,
@@ -508,9 +547,15 @@ impl CfMod {
         Project {
             source: SourceId::CurseForge,
             url: self.url(kind),
-            source_url: links.and_then(|l| l.source_url.clone()).filter(|s| !s.is_empty()),
-            issues_url: links.and_then(|l| l.issues_url.clone()).filter(|s| !s.is_empty()),
-            wiki_url: links.and_then(|l| l.wiki_url.clone()).filter(|s| !s.is_empty()),
+            source_url: links
+                .and_then(|l| l.source_url.clone())
+                .filter(|s| !s.is_empty()),
+            issues_url: links
+                .and_then(|l| l.issues_url.clone())
+                .filter(|s| !s.is_empty()),
+            wiki_url: links
+                .and_then(|l| l.wiki_url.clone())
+                .filter(|s| !s.is_empty()),
             mc_versions: self.mc_versions(),
             loaders,
             id: self.id.to_string(),
@@ -519,7 +564,11 @@ impl CfMod {
             description: self.summary,
             body,
             body_format: BodyFormat::Html,
-            author: self.authors.first().map(|a| a.name.clone()).unwrap_or_default(),
+            author: self
+                .authors
+                .first()
+                .map(|a| a.name.clone())
+                .unwrap_or_default(),
             icon_url: self.logo.and_then(|l| l.url.or(l.thumbnail_url)),
             downloads: self.download_count as u64,
             follows: self.thumbs_up_count,
@@ -592,7 +641,11 @@ impl CfFile {
                 loaders.push(lower);
             }
         }
-        let sha1 = self.hashes.iter().find(|h| h.algo == 1).map(|h| h.value.clone());
+        let sha1 = self
+            .hashes
+            .iter()
+            .find(|h| h.algo == 1)
+            .map(|h| h.value.clone());
         Version {
             source: SourceId::CurseForge,
             project_id: self.mod_id.to_string(),
@@ -648,7 +701,8 @@ mod tests {
 
     #[test]
     fn parse_search_fixture() {
-        let s: CfSearch = serde_json::from_str(include_str!("../tests/fixtures/curseforge_search.json")).unwrap();
+        let s: CfSearch =
+            serde_json::from_str(include_str!("../tests/fixtures/curseforge_search.json")).unwrap();
         let hits: Vec<Hit> = s.data.into_iter().map(|m| m.into_hit(Kind::Mod)).collect();
         assert_eq!(hits[0].slug, "sodium");
         assert_eq!(hits[0].sources[0].source, SourceId::CurseForge);
@@ -657,7 +711,8 @@ mod tests {
 
     #[test]
     fn parse_file_fixture() {
-        let f: Data<CfFile> = serde_json::from_str(include_str!("../tests/fixtures/curseforge_file.json")).unwrap();
+        let f: Data<CfFile> =
+            serde_json::from_str(include_str!("../tests/fixtures/curseforge_file.json")).unwrap();
         let v = f.data.into_version();
         assert_eq!(v.loaders, vec!["fabric"]);
         assert_eq!(v.mc_versions, vec!["1.21.4"]);
@@ -670,7 +725,10 @@ mod tests {
     fn disabled_without_key() {
         let cf = CurseForge::new(Http::new("t"), Some("  ".into()));
         assert!(!cf.is_enabled());
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
         let err = rt.block_on(cf.search(&SearchQuery::new("x"))).unwrap_err();
         assert!(matches!(err, Error::SourceDisabled(_)));
     }

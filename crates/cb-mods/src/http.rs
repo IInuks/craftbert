@@ -103,8 +103,13 @@ impl Http {
         Ok(serde_json::from_slice(&bytes)?)
     }
 
-    pub async fn get_json<T: DeserializeOwned>(&self, source_name: &'static str, url: &str) -> Result<T> {
-        self.json(source_name, |c| c.request(Method::GET, url)).await
+    pub async fn get_json<T: DeserializeOwned>(
+        &self,
+        source_name: &'static str,
+        url: &str,
+    ) -> Result<T> {
+        self.json(source_name, |c| c.request(Method::GET, url))
+            .await
     }
 }
 

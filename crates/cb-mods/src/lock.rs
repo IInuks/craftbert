@@ -118,16 +118,22 @@ impl ModsLock {
     }
 
     pub fn find(&self, source: SourceId, project_id: &str) -> Option<&LockEntry> {
-        self.entries.iter().find(|e| e.same_project(source, project_id))
+        self.entries
+            .iter()
+            .find(|e| e.same_project(source, project_id))
     }
 
     pub fn find_mut(&mut self, source: SourceId, project_id: &str) -> Option<&mut LockEntry> {
-        self.entries.iter_mut().find(|e| e.same_project(source, project_id))
+        self.entries
+            .iter_mut()
+            .find(|e| e.same_project(source, project_id))
     }
 
     pub fn find_file(&self, kind: Kind, filename: &str) -> Option<&LockEntry> {
         let base = filename.strip_suffix(DISABLED_SUFFIX).unwrap_or(filename);
-        self.entries.iter().find(|e| e.kind == kind && e.filename == base)
+        self.entries
+            .iter()
+            .find(|e| e.kind == kind && e.filename == base)
     }
 
     /// Cross-source lookup by slug / normalized title (e.g. fabric-api on CF vs Modrinth).
@@ -156,6 +162,64 @@ impl ModsLock {
             .iter()
             .position(|e| e.kind == kind && e.filename == filename)?;
         Some(self.entries.remove(pos))
+    }
+}
+
+/// Problem found by `ModsLock::problems` (pre-launch check).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum LockProblem {
+    /// `mod_` requires a project that is not installed or disabled.
+    MissingDependency {
+        mod_: String,
+        dependency: String,
+        disabled: bool,
+    },
+    /// Two enabled entries are declared incompatible.
+    Incompatible { mod_: String, other: String },
+    /// File listed in the lock is missing on disk.
+    FileMissing { filename: String },
+}
+
+impl ModsLock {
+    /// Pre-launch check using the recorded dependencies (same source only) and files on disk.
+    pub fn problems(&self, game_dir: &Path) -> Vec<LockProblem> {
+        let mut out = Vec::new();
+        for e in &self.entries {
+            if !game_dir.join(e.rel_path()).is_file() {
+                out.push(LockProblem::FileMissing {
+                    filename: e.filename.clone(),
+                });
+            }
+            if !e.enabled {
+                continue;
+            }
+            for d in &e.dependencies {
+                let dep = self.find(e.source, &d.project_id);
+                match d.kind {
+                    DependencyKind::Required => match dep {
+                        Some(x) if x.enabled => {}
+                        other => out.push(LockProblem::MissingDependency {
+                            mod_: e.display_name().to_string(),
+                            dependency: other
+                                .map(|x| x.display_name().to_string())
+                                .unwrap_or_else(|| d.project_id.clone()),
+                            disabled: other.is_some(),
+                        }),
+                    },
+                    DependencyKind::Incompatible => {
+                        if let Some(x) = dep.filter(|x| x.enabled) {
+                            out.push(LockProblem::Incompatible {
+                                mod_: e.display_name().to_string(),
+                                other: x.display_name().to_string(),
+                            });
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        out
     }
 }
 
@@ -203,7 +267,36 @@ mod tests {
         assert!(text.contains("[[entry]]"), "{text}");
         let back = ModsLock::load(&p).unwrap();
         assert_eq!(back, l);
-        assert_eq!(back.find(SourceId::Modrinth, "a").unwrap().filename, "a2.jar");
+        assert_eq!(
+            back.find(SourceId::Modrinth, "a").unwrap().filename,
+            "a2.jar"
+        );
         assert!(back.find_file(Kind::Mod, "b.jar.disabled").is_some());
+    }
+
+    #[test]
+    fn problems() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut l = ModsLock::default();
+        l.upsert(entry("a", "a.jar")); // requires P7dR8mSH (missing)
+        let mut b = entry("P7dR8mSH", "fapi.jar");
+        b.dependencies = vec![LockDep {
+            project_id: "a".into(),
+            kind: DependencyKind::Incompatible,
+        }];
+        b.enabled = false;
+        l.upsert(b);
+        std::fs::create_dir_all(dir.path().join("mods")).unwrap();
+        std::fs::write(dir.path().join("mods/a.jar"), b"x").unwrap();
+        let p = l.problems(dir.path());
+        assert!(p.contains(&LockProblem::FileMissing {
+            filename: "fapi.jar".into()
+        }));
+        assert!(p.contains(&LockProblem::MissingDependency {
+            mod_: "Thing".into(),
+            dependency: "Thing".into(),
+            disabled: true
+        }));
+        assert_eq!(p.len(), 2, "{p:?}");
     }
 }
