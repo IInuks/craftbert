@@ -24,7 +24,7 @@ export function builtinLayouts() {
         { type: 'detail', x: 38, y: 1, w: 18, h: 22 },
         { type: 'downloads', x: 1, y: 15, w: 13, h: 8 },
         { type: 'console', x: 1, y: 23, w: 37, h: 10 },
-        { type: 'paint', x: 38, y: 23, w: 18, h: 10 },
+        { type: 'paint', x: 38, y: 23, w: 18, h: 16 },
       ],
       shadows: [],
     },

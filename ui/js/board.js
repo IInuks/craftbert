@@ -147,16 +147,19 @@ export async function resetLayout() {
 // ------------------------------------------------------------------ geometry
 
 /** Fit the saved layout into the current column count: scale x/w proportionally, then push overlaps down. */
+let shadowDisplay = [];
 function computeDisplay(panels) {
   const list = panels.filter((p) => getPanel(p.type)).map((p) => ({ ...p }));
-  const extent = Math.max(0, ...list.map((p) => p.x + p.w)) + 1;
+  const shadows = (active.shadows || []).map((p) => ({ ...p }));
+  const extent = Math.max(0, ...list.map((p) => p.x + p.w), ...shadows.map((p) => p.x + p.w)) + 1;
+  shadowDisplay = shadows;
   if (extent > cols) {
     const k = cols / extent;
-    for (const p of list) {
+    for (const p of [...list, ...shadows]) {
       const def = getPanel(p.type);
       const x2 = Math.round((p.x + p.w) * k);
       p.x = Math.round(p.x * k);
-      p.w = clamp(Math.max(def.min.w, x2 - p.x), 1, cols);
+      p.w = clamp(Math.max(def?.min.w || 4, x2 - p.x), 1, cols);
       if (p.x + p.w > cols) p.x = Math.max(0, cols - p.w);
     }
   }
@@ -257,7 +260,7 @@ export function render() {
   // shadows
   board.querySelectorAll('.shadow-spot').forEach((n) => n.remove());
   active.shadows ||= [];
-  for (const s of active.shadows) {
+  for (const s of shadowDisplay) {
     const def = getPanel(s.type);
     if (!def || display.has(s.type)) continue;
     board.prepend(h('div.shadow-spot', {

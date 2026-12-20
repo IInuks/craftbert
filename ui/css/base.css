@@ -292,6 +292,7 @@ label.field > input, label.field > select, label.field > textarea { color: var(-
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .row.end { justify-content: flex-end; }
 .grow { flex: 1; min-width: 0; }
+.grow > input, .grow > select { width: 100%; }
 .muted { color: var(--c-ink-soft); }
 .small { font-size: 12.5px; }
 .num { font-variant-numeric: tabular-nums; font-variation-settings: "wdth" 85; }
@@ -376,7 +377,7 @@ input.switch:checked::after { translate: 14px 0; }
 .diff { font-family: var(--f-mono); font-size: 12px; background: var(--c-screen); color: var(--c-screen-ink); padding: 10px 12px; border-radius: var(--r-ctl); max-height: 50vh; overflow: auto; }
 .diff div { white-space: pre-wrap; }
 .diff .add { color: #7fd99a; } .diff .del { color: #ff8f86; } .diff .chg { color: #ffd27a; }
-.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; }
+.settings-grid { align-items: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; }
 .settings-grid .wide { grid-column: 1 / -1; }
 
 /* ============================================================ mod browser */
