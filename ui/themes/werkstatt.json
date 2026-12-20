@@ -1,0 +1,26 @@
+{
+  "id": "werkstatt",
+  "name": "Werkstatt",
+  "author": "craftbert",
+  "description": "Hartfaser-Lochwand, Emaille-Tafeln, geprägtes Beschriftungsband.",
+  "colors": {
+    "board": "#8a6a48", "boardInk": "#f6ead8", "hole": "#2b1e12",
+    "plate": "#e9ecea", "plateAlt": "#dfe4e1", "ink": "#22303a", "inkSoft": "#56636c", "line": "#bcc5c1",
+    "accent": "#f4b400", "accentInk": "#22303a", "focus": "#f4b400",
+    "danger": "#b3261e", "ok": "#2e7d4f", "warn": "#9a5b00",
+    "screen": "#1b2428", "screenInk": "#d3e2d8", "hook": "#a7afb3"
+  },
+  "tapes": ["#c0392b", "#1f5fa8", "#2e7d4f", "#d9731f", "#5b4a9c", "#262626", "#0f7c80", "#8a3b6b", "#7a6a1e"],
+  "fonts": { "ui": "Archivo", "title": "Archivo", "mono": "Martian Mono", "size": 14, "titleWidth": 125, "titleWeight": 700 },
+  "shape": { "radius": 4, "controlRadius": 3 },
+  "peg": { "spacing": 28, "hole": 0.25, "style": "round" },
+  "hook": "peg",
+  "title": "tape",
+  "board": { "texture": "fibre", "image": "", "imageOpacity": 0.5 },
+  "shadow": "hard",
+  "blur": 0,
+  "plateOpacity": 1,
+  "tilt": 0,
+  "motion": "full",
+  "css": ""
+}

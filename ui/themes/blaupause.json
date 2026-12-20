@@ -1,0 +1,26 @@
+{
+  "id": "blaupause",
+  "name": "Blaupause",
+  "author": "craftbert",
+  "description": "Konstruktionszeichnung: Pauspapier über Blaupause, Maßlinien statt Bänder.",
+  "colors": {
+    "board": "#1d4f8c", "boardInk": "#dbe8f7", "hole": "#0f2f57",
+    "plate": "#e9f1fb", "plateAlt": "#d6e3f3", "ink": "#0f2f57", "inkSoft": "#45648a", "line": "#9fb7d6",
+    "accent": "#ffd23f", "accentInk": "#0f2f57", "focus": "#ffd23f",
+    "danger": "#c0262d", "ok": "#1f7a52", "warn": "#9a5b00",
+    "screen": "#0d2645", "screenInk": "#dbe8f7", "hook": "#dbe8f7"
+  },
+  "tapes": ["#e2574c", "#2c7be5", "#2f9e6b", "#e8941a", "#7b61c9", "#0f2f57", "#1f9aa0", "#c74f8d", "#8a7a1e"],
+  "fonts": { "ui": "Overpass", "title": "Overpass", "mono": "Martian Mono", "size": 14, "titleWidth": 100, "titleWeight": 700 },
+  "shape": { "radius": 1, "controlRadius": 2 },
+  "peg": { "spacing": 26, "hole": 0.3, "style": "cross" },
+  "hook": "tick",
+  "title": "drafting",
+  "board": { "texture": "blueprint", "image": "", "imageOpacity": 0.5 },
+  "shadow": "none",
+  "blur": 6,
+  "plateOpacity": 0.86,
+  "tilt": 0,
+  "motion": "calm",
+  "css": ""
+}

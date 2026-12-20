@@ -1,0 +1,26 @@
+{
+  "id": "kork",
+  "name": "Kork",
+  "author": "craftbert",
+  "description": "Pinnwand aus Kork, Zettel mit Reißzwecken, handgeschrieben.",
+  "colors": {
+    "board": "#b98a5a", "boardInk": "#3a2614", "hole": "#7d5530",
+    "plate": "#fbf8ef", "plateAlt": "#f1ecdd", "ink": "#2a2a40", "inkSoft": "#64627a", "line": "#d9d2bd",
+    "accent": "#2f62d6", "accentInk": "#ffffff", "focus": "#2f62d6",
+    "danger": "#c22f3a", "ok": "#2f7d4a", "warn": "#a06000",
+    "screen": "#26283a", "screenInk": "#e5e4f2", "hook": "#d33b3b"
+  },
+  "tapes": ["#d33b3b", "#2f62d6", "#2f8f4a", "#e8a21a", "#8b4fc9", "#3a3a3a", "#1f9aa0", "#d64f9a", "#8a7a1e"],
+  "fonts": { "ui": "Literata", "title": "Patrick Hand", "mono": "Martian Mono", "size": 14.5, "titleWidth": 100, "titleWeight": 400 },
+  "shape": { "radius": 2, "controlRadius": 6 },
+  "peg": { "spacing": 32, "hole": 0, "style": "none" },
+  "hook": "pin",
+  "title": "hand",
+  "board": { "texture": "cork", "image": "", "imageOpacity": 0.5 },
+  "shadow": "soft",
+  "blur": 0,
+  "plateOpacity": 1,
+  "tilt": 0.6,
+  "motion": "full",
+  "css": ""
+}

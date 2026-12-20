@@ -1,0 +1,8 @@
+id = "startcheck"
+name = "Startcheck"
+version = "0.1.0"
+author = "craftbert"
+description = "Prüft vor jedem Start Arbeitsspeicher gegen Mod-Anzahl und merkt sich die Sitzungslänge."
+entry = "plugin.js"
+api = "1"
+permissions = ["hooks.launch", "hooks.mods", "ui.notify", "ui.command", "instances.read"]
