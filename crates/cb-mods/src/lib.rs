@@ -1,1 +1,19 @@
-//! cb-mods: see docs/PLAN.md
+//! cb-mods: Modrinth + CurseForge, unified search, dependency resolution,
+//! installation (`mods.lock.toml`), updates, modpacks, mod sets and a crash analyzer.
+//! See docs/mods-NOTES.md for the public API.
+
+pub mod curseforge;
+pub mod error;
+pub mod hash;
+pub mod http;
+pub mod lock;
+pub mod modrinth;
+pub mod mods;
+pub mod source;
+pub mod types;
+
+pub use error::{Error, Result};
+pub use lock::{LockDep, LockEntry, ModsLock};
+pub use mods::{Mods, ModsConfig};
+pub use source::{LocalHashes, ModSource, UpdateQuery};
+pub use types::*;
