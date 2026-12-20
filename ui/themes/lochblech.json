@@ -1,0 +1,26 @@
+{
+  "id": "lochblech",
+  "name": "Lochblech",
+  "author": "craftbert",
+  "description": "Verzinktes Stanzblech, pulverbeschichtete Tafeln, dicht und technisch.",
+  "colors": {
+    "board": "#a9b0b4", "boardInk": "#1d2428", "hole": "#3a4146",
+    "plate": "#2c3338", "plateAlt": "#363e44", "ink": "#e8ecee", "inkSoft": "#9fabb2", "line": "#4a545b",
+    "accent": "#ff7a1a", "accentInk": "#1d2428", "focus": "#ff7a1a",
+    "danger": "#ff6b5e", "ok": "#6fcf8f", "warn": "#ffb547",
+    "screen": "#14191c", "screenInk": "#c9d6dc", "hook": "#d0d6da"
+  },
+  "tapes": ["#ff6b5e", "#5aa9ff", "#6fcf8f", "#ffb547", "#b99cff", "#e8ecee", "#3fd0d4", "#ff8fc8", "#d8d26a"],
+  "fonts": { "ui": "Martian Mono", "title": "Martian Mono", "mono": "Martian Mono", "size": 12.5, "titleWidth": 87, "titleWeight": 600 },
+  "shape": { "radius": 0, "controlRadius": 0 },
+  "peg": { "spacing": 22, "hole": 0.32, "style": "square" },
+  "hook": "bolt",
+  "title": "bar",
+  "board": { "texture": "steel", "image": "", "imageOpacity": 0.5 },
+  "shadow": "hard",
+  "blur": 0,
+  "plateOpacity": 1,
+  "tilt": 0,
+  "motion": "calm",
+  "css": ""
+}

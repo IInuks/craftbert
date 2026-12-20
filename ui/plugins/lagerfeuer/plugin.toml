@@ -1,0 +1,9 @@
+# craftbert plugin manifest
+id = "lagerfeuer"
+name = "Lagerfeuer"
+version = "0.1.0"
+author = "craftbert"
+description = "Ein Pixel-Lagerfeuer, das brennt, solange gespielt wird. Bringt das Theme „Glut“ mit."
+entry = "plugin.js"
+api = "1"
+permissions = ["ui.panel", "ui.command", "ui.theme", "instances.read", "hooks.launch"]
