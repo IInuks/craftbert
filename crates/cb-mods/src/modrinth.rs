@@ -380,6 +380,8 @@ impl MrHit {
 #[derive(Deserialize)]
 struct MrGallery {
     url: String,
+    #[serde(default)]
+    raw_url: Option<String>,
     title: Option<String>,
     description: Option<String>,
     #[serde(default)]
@@ -457,6 +459,7 @@ impl MrProject {
                 .into_iter()
                 .map(|g| GalleryImage {
                     url: g.url,
+                    full_url: g.raw_url,
                     title: g.title,
                     description: g.description,
                 })

@@ -102,11 +102,13 @@ impl Mods {
         let results = futures::future::join_all(sources.iter().map(|s| s.search(q))).await;
         let mut lists = Vec::new();
         let mut total = 0;
+        let mut max_source_total = 0;
         let mut errors = Vec::new();
         for (s, r) in sources.iter().zip(results) {
             match r {
                 Ok((hits, t)) => {
                     total += t;
+                    max_source_total = max_source_total.max(t);
                     lists.push(hits);
                 }
                 Err(e) => errors.push(format!("{}: {e}", s.name())),
@@ -118,6 +120,7 @@ impl Mods {
         Ok(SearchPage {
             hits: merge_hits(lists, q.filter.sort),
             total,
+            max_source_total,
             offset: q.offset,
             limit: q.effective_limit(),
             errors,

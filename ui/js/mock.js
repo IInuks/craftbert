@@ -107,6 +107,78 @@ const SEARCH_POOL = [
   { key: 'bookshelf-dp', title: 'Bücherregale zeigen Bücher', author: 'Vanilla Tweaks', description: 'Datapack: Bücherregale zeigen ihren Inhalt.', downloads: 410_000, kinds: ['datapack'], loaders: ['datapack'], categories: ['Kleinkram'], sources: ['modrinth'], updated: ago(1500), color: '#8f6a3a' },
 ];
 
+// More entries so the browser has several pages to flip through.
+[
+  ['modmenu', 'Mod Menu', 'Prospector', 'Liste aller Mods mit Einstellungen im Titelbildschirm.', 61_000_000, ['fabric', 'quilt'], 'Hilfen'],
+  ['fabric-api', 'Fabric API', 'modmuss50', 'Gemeinsame Schnittstellen, die fast jede Fabric-Mod braucht.', 140_000_000, ['fabric'], 'Bibliothek'],
+  ['entityculling', 'Entity Culling', 'tr7zw', 'Zeichnet keine Wesen hinter Wänden.', 39_000_000, ['fabric', 'forge', 'neoforge'], 'Leistung'],
+  ['ferritecore', 'FerriteCore', 'malte0811', 'Spart Arbeitsspeicher, besonders in großen Packs.', 52_000_000, ['fabric', 'forge', 'neoforge'], 'Leistung'],
+  ['appleskin', 'AppleSkin', 'squeek502', 'Zeigt Sättigung und Erschöpfung neben der Hungerleiste.', 70_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['journeymap', 'JourneyMap', 'techbrew', 'Echtzeit-Karte im Spiel und im Browser.', 95_000_000, ['fabric', 'forge', 'neoforge'], 'Karten'],
+  ['cloth-config', 'Cloth Config API', 'shedaniel', 'Einstellungsbildschirme für andere Mods.', 110_000_000, ['fabric', 'forge', 'neoforge'], 'Bibliothek'],
+  ['modernfix', 'ModernFix', 'embeddedt', 'Schnellerer Start und weniger Speicher.', 30_000_000, ['fabric', 'forge', 'neoforge'], 'Leistung'],
+  ['zoomify', 'Zoomify', 'isXander', 'Zoomen wie mit OptiFine, aber feiner einstellbar.', 15_000_000, ['fabric', 'neoforge'], 'Hilfen'],
+  ['continuity', 'Continuity', 'PepperCode1', 'Verbundene Texturen für Glas und Bücherregale.', 22_000_000, ['fabric', 'quilt'], 'Grafik'],
+  ['indium', 'Indium', 'comp500', 'Rendering-API-Brücke für Sodium.', 25_000_000, ['fabric', 'quilt'], 'Bibliothek'],
+  ['lambdynamiclights', 'LambDynamicLights', 'LambdAurora', 'Fackeln in der Hand leuchten.', 28_000_000, ['fabric', 'quilt'], 'Grafik'],
+  ['dynamic-fps', 'Dynamic FPS', 'juliand665', 'Weniger Bilder pro Sekunde im Hintergrund.', 26_000_000, ['fabric', 'forge', 'neoforge'], 'Leistung'],
+  ['krypton', 'Krypton', 'astei', 'Schlankerer Netzwerk-Code.', 12_000_000, ['fabric'], 'Leistung'],
+  ['debugify', 'Debugify', 'isXander', 'Behebt viele kleine Fehler des Spiels.', 9_000_000, ['fabric'], 'Fehlerbehebung'],
+  ['yacl', 'YetAnotherConfigLib', 'isXander', 'Bibliothek für Einstellungsseiten.', 48_000_000, ['fabric', 'neoforge'], 'Bibliothek'],
+  ['architectury', 'Architectury API', 'shedaniel', 'Gemeinsame Basis für Mods auf mehreren Loadern.', 90_000_000, ['fabric', 'forge', 'neoforge'], 'Bibliothek'],
+  ['mouse-tweaks', 'Mouse Tweaks', 'YaLTeR', 'Inventar mit Mausrad und Ziehen sortieren.', 85_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['inventory-profiles', 'Inventory Profiles Next', 'Mirinimi', 'Sortieren, Nachfüllen und Profile fürs Inventar.', 11_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['controlling', 'Controlling', 'Jaredlll08', 'Tastenbelegung durchsuchen.', 100_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['jade', 'Jade', 'Snownee', 'Zeigt an, worauf du schaust.', 105_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['emi', 'EMI', 'emilyploszaj', 'Rezeptanzeige mit Lesezeichen und Verlauf.', 13_000_000, ['fabric', 'forge', 'neoforge'], 'Hilfen'],
+  ['chat-heads', 'Chat Heads', 'dzwdz', 'Spielerköpfe neben Chatnachrichten.', 10_000_000, ['fabric', 'forge', 'neoforge'], 'Kleinkram'],
+  ['better-ping', 'Better Ping Display', 'Quintinity', 'Ping als Zahl in der Spielerliste.', 8_000_000, ['fabric', 'forge'], 'Kleinkram'],
+  ['skin-layers', '3D Skin Layers', 'tr7zw', 'Die zweite Skin-Ebene wird plastisch.', 41_000_000, ['fabric', 'forge', 'neoforge'], 'Grafik'],
+  ['clumps', 'Clumps', 'Jaredlll08', 'Erfahrungskugeln verschmelzen.', 98_000_000, ['fabric', 'forge', 'neoforge'], 'Leistung'],
+  ['travelers-backpack', "Traveler's Backpack", 'Tiviacz1337', 'Rucksäcke mit Tanks und Werkbank.', 33_000_000, ['fabric', 'forge', 'neoforge'], 'Ausrüstung'],
+  ['lootr', 'Lootr', 'noobanidus', 'Jede Kiste hat Beute für jeden Spieler.', 20_000_000, ['fabric', 'forge', 'neoforge'], 'Abenteuer'],
+].forEach(([key, title, author, description, downloads, loaders, cat], i) => SEARCH_POOL.push({
+  key, title, author, description, downloads, kinds: ['mod'], loaders, categories: [cat],
+  sources: i % 3 === 0 ? ['modrinth', 'curseforge'] : ['modrinth'], updated: ago(20 + i * 37), color: ['#3f8f6b', '#5b4a9c', '#2e6f9e', '#b5832d', '#3a7d44', '#356b8c', '#7a5c99', '#a2573a'][i % 8],
+}));
+// Icons: generated pixel-art SVGs for most entries; a few stay without (fallback letter plate).
+SEARCH_POOL.forEach((m, i) => { if (i % 7 !== 3) m.icon_url = pixelIcon(m.key, m.color); });
+
+/** Project id of a pool entry on a source (the real one when the instance mods use it). */
+function pidFor(m, source) {
+  const known = MOD_POOL[m.key];
+  if (known && known[2] === source) return known[3];
+  return source === 'modrinth' ? m.key.slice(0, 8) : String(hash32(m.key));
+}
+
+function pixelIcon(seed, color) {
+  let x = hash32(seed) + 1;
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  let cells = '';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
+    if (rnd() < 0.55) {
+      const shade = rnd() < 0.3 ? '#fff' : rnd() < 0.5 ? '#0003' : color;
+      cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="${shade}"/><rect x="${7 - c}" y="${r}" width="1" height="1" fill="${shade}"/>`;
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 10 10" shape-rendering="crispEdges"><rect x="-1" y="-1" width="10" height="10" fill="#1c2329"/>${cells}</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
+function sceneImage(seed, n, color) {
+  let x = hash32(seed + n) + 3;
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  const sky = ['#9cc6e8', '#f2c48d', '#2b3550', '#b9d7c4'][n % 4];
+  let hills = '';
+  for (let k = 0; k < 3; k++) {
+    let d = `M0 ${110 + k * 25}`;
+    for (let px = 0; px <= 320; px += 16) d += ` L${px} ${Math.round(90 + k * 25 + rnd() * 30)}`;
+    hills += `<path d="${d} L320 180 L0 180Z" fill="${color}" opacity="${0.45 + k * 0.25}"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="${sky}"/><circle cx="${60 + rnd() * 200}" cy="40" r="16" fill="#fff8"/>${hills}</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
 const NEWS = [
   { id: 'n1', kind: 'snapshot', version: '25w14a', title: 'Snapshot 25w14a', date: ago(24 * 9), body: 'Neue Glühwürmchen-Büsche, geänderte Laubfarben in Sümpfen und ein neuer Befehl /test. Mods für 1.21.4 laufen hier meist nicht.', url: 'https://www.minecraft.net/de-de/article/minecraft-snapshot-25w14a' },
   { id: 'n2', kind: 'release', version: '1.21.4', title: 'Minecraft 1.21.4 – The Garden Awakens', date: ago(24 * 110), body: 'Blasser Garten, Knarz, Harz-Blöcke. Fabric, Quilt und NeoForge sind bereits verfügbar.', url: 'https://www.minecraft.net/de-de/article/minecraft-java-edition-1-21-4' },
@@ -382,11 +454,26 @@ export function createMock() {
         && (!filter.loader || !m.kinds.includes('mod') || m.loaders.includes(filter.loader)));
       hits = hits.map((m) => ({
         ...m,
-        sources: m.sources.filter((s) => !(cfOff && s === 'curseforge')).map((s) => ({ source: s, project_id: s === 'modrinth' ? m.key.slice(0, 8) : String(hash32(m.key)), url: s === 'modrinth' ? `https://modrinth.com/project/${m.key}` : `https://www.curseforge.com/minecraft/mc-mods/${m.key}` })),
+        sources: m.sources.filter((s) => !(cfOff && s === 'curseforge')).map((s) => ({ source: s, project_id: pidFor(m, s), url: s === 'modrinth' ? `https://modrinth.com/project/${m.key}` : `https://www.curseforge.com/minecraft/mc-mods/${m.key}` })),
       })).filter((m) => m.sources.length && (!filter.sources?.length || m.sources.some((s) => filter.sources.includes(s.source))));
       if (filter.sort === 'updated') hits.sort((a, b) => b.updated.localeCompare(a.updated));
       else if (filter.sort !== 'relevance') hits.sort((a, b) => b.downloads - a.downloads);
-      return { hits, total: hits.length, sources_disabled: cfOff ? ['curseforge'] : [] };
+      const offset = filter.offset || 0, limit = Math.min(filter.limit || 20, 50);
+      return { hits: hits.slice(offset, offset + limit), total: hits.length, offset, limit, pages: Math.ceil(hits.length / limit), sources_disabled: cfOff ? ['curseforge'] : [] };
+    },
+    mods_project: async ({ source, projectId }) => {
+      await sleep(250);
+      const m = SEARCH_POOL.find((x) => pidFor(x, source) === projectId) || err('not_found', 'Projekt nicht gefunden.');
+      const n = hash32(m.key) % 5;
+      return {
+        id: projectId, slug: m.key, source, title: m.title, author: m.author, description: m.description,
+        body: `# ${m.title}\n\n${m.description}\n\n## Funktionen\n\n- Läuft mit ${m.loaders.join(', ') || 'jeder Version'}\n- Einstellbar über **Mod Menu**\n\n![Bild](https://example.invalid/x.png)\n\n[Wiki](https://example.invalid) mit Anleitungen.`,
+        body_format: 'markdown', icon_url: m.icon_url || null, downloads: m.downloads, follows: Math.round(m.downloads / 900),
+        categories: m.categories, loaders: m.loaders, kind: m.kinds[0],
+        gallery: Array.from({ length: n }, (_, i) => ({ url: sceneImage(m.key, i, m.color), title: i === 0 ? 'Übersicht' : null, description: i === 1 ? 'Abends am Fluss' : null })),
+        url: `https://modrinth.com/project/${m.key}`, source_url: `https://github.com/example/${m.key}`, issues_url: null, wiki_url: null,
+        license: n % 2 ? 'MIT' : 'LGPL-3.0-only', mc_versions: ['1.20.1', '1.20.4', '1.21.1', '1.21.4'], updated: m.updated, created: ago(24 * 900),
+      };
     },
     mods_resolve: async ({ instanceId, project }) => {
       await sleep(300);
@@ -396,6 +483,7 @@ export function createMock() {
       const deps = [];
       if (hit.key === 'iris') deps.push({ title: 'Sodium', version: '0.6.5', source: 'modrinth', reason: 'required', already_installed: (db.mods[instanceId] || []).some((m) => m.name === 'Sodium'), size: 1_200_000 });
       if (hit.key === 'create' && inst.loader.kind === 'fabric') deps.push({ title: 'Fabric API', version: '0.92.2', source: 'modrinth', reason: 'required', already_installed: true, size: 2_100_000 });
+      if (hit.key === 'modmenu') deps.push({ title: 'Fabric API', version: '0.119.2', source: 'modrinth', reason: 'required', already_installed: (db.mods[instanceId] || []).some((m) => m.name === 'Fabric API'), size: 2_300_000 });
       if (hit.key === 'waystones') deps.push({ title: 'Balm', version: '21.0.20', source: 'curseforge', reason: 'required', already_installed: false, size: 480_000 });
       if (hit.key === 'fresh-animations') deps.push({ title: 'Entity Texture Features', version: '6.2.9', source: 'modrinth', reason: 'required', already_installed: false, size: 900_000 }, { title: 'Entity Model Features', version: '2.4.1', source: 'modrinth', reason: 'required', already_installed: false, size: 700_000 });
       const conflicts = [];
@@ -415,8 +503,8 @@ export function createMock() {
       snapshot(instanceId, `Vor Installation: ${plan.project.title}`);
       const job = startJob(`${plan.project.title} installieren`, instanceId, plan.total_size, 'bytes', ['Herunterladen', 'Prüfen (SHA-1)', 'Einbauen'], () => {
         const list = (db.mods[instanceId] ||= []);
-        const add = (title, version, source) => list.push({ file: `${title.toLowerCase().replace(/\W+/g, '-')}-${version}.jar`, name: title, version, source, project_id: null, kind: plan.project.kind, enabled: true, set: null, update: null });
-        add(plan.project.title, '1.0.0', plan.project.source.source || 'modrinth');
+        const add = (title, version, source, project_id = null) => list.push({ file: `${title.toLowerCase().replace(/\W+/g, '-')}-${version}.jar`, name: title, version, source, project_id, kind: plan.project.kind, enabled: true, set: null, update: null });
+        add(plan.project.title, '1.0.0', plan.project.source.source || 'modrinth', plan.project.source.project_id || null);
         plan.dependencies.filter((d) => !d.already_installed).forEach((d) => add(d.title, d.version, d.source));
         emit('mods_changed', { instance_id: instanceId, installed: [plan.project.title, ...plan.dependencies.filter((d) => !d.already_installed).map((d) => d.title)] });
         emit('instances_changed', {});

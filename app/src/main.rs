@@ -171,6 +171,7 @@ fn main() {
             commands::snapshot_restore,
             commands::snapshot_diff,
             commands::mods_search,
+            commands::mods_project,
             commands::mods_resolve,
             commands::mods_apply,
             commands::mods_installed,

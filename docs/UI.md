@@ -302,6 +302,23 @@ cancel, afterExit session log in plugin storage, modInstalled notice, a command)
   differ in shape (Modrinth round, CurseForge square, unknown dashed).
 - Stats bars have a table toggle and tooltips.
 
+## 7b. Mod browser (Mod-Suche)
+
+- Empty search field = browse: popular content for the chosen instance's version/loader
+  (sort "Relevanz" is turned into "Downloads" without a query). Paging bar (‹ Zurück · Seite n
+  von m · Weiter ›) sticks to the panel's bottom edge; 20 hits per page; buttons keep focus.
+- One click installs: `mods_resolve` → `mods_apply` with no dialog. The row button shows the state
+  (Prüfe … → n % → Installiert) from the job, the downloads panel shows the job, a toast confirms
+  ("Mod Menu installiert (+ Text Placeholder API, Fabric API)"). Only real problems (conflict,
+  missing required dependency, manual CurseForge download, failed job) show an error toast.
+  Rows of projects already in the target instance show a disabled "Installiert".
+- Icons: `icon_url` lazy-loaded (`loading=lazy`, `referrerpolicy=no-referrer`) on top of the
+  coloured letter plate, which stays as fallback when there is no icon or it fails.
+- Title/icon opens the detail dialog (`mods_project`): gallery (stage + thumbnail strip, ←/→ in
+  the strip, Modrinth's original upload swapped in once loaded), license, loaders, version range,
+  links, description as plain text (never rendered as HTML), install button with the same state.
+- `scripts/e2e-mods.js` drives all of this in the real app (see docs/app-NOTES.md).
+
 ## 8. Self-critique (from screenshots)
 
 How it was checked: headless Chromium from the Debian stratum (`strat debian chromium`)

@@ -95,6 +95,7 @@ export const api = {
 
   // mods
   modsSearch: (query, filter) => call('mods_search', { query, filter }),
+  modsProject: (source, projectId) => call('mods_project', { source, projectId }),
   modsResolve: (instanceId, project) => call('mods_resolve', { instanceId, project }),
   modsApply: (instanceId, plan) => call('mods_apply', { instanceId, plan }),
   modsInstalled: (instanceId) => call('mods_installed', { instanceId }),

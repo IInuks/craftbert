@@ -135,6 +135,38 @@ pub fn hit_json(h: &cb_mods::Hit) -> Value {
     })
 }
 
+pub fn project_json(p: &cb_mods::Project) -> Value {
+    let mut loaders: Vec<&String> = p.categories.iter().filter(|c| LOADER_CATS.contains(&c.as_str())).chain(p.loaders.iter()).collect();
+    loaders.sort();
+    loaders.dedup();
+    let cats: Vec<&String> = p.categories.iter().filter(|c| !LOADER_CATS.contains(&c.as_str())).collect();
+    json!({
+        "id": p.id,
+        "slug": p.slug,
+        "source": source_str(p.source),
+        "title": p.title,
+        "author": p.author,
+        "description": p.description,
+        "body": p.body,
+        "body_format": match p.body_format { cb_mods::BodyFormat::Markdown => "markdown", cb_mods::BodyFormat::Html => "html" },
+        "icon_url": p.icon_url,
+        "downloads": p.downloads,
+        "follows": p.follows,
+        "categories": cats,
+        "loaders": loaders,
+        "kind": kind_str(p.kind),
+        "gallery": p.gallery.iter().map(|g| json!({"url": g.url, "full_url": g.full_url, "title": g.title, "description": g.description})).collect::<Vec<_>>(),
+        "url": p.url,
+        "source_url": p.source_url,
+        "issues_url": p.issues_url,
+        "wiki_url": p.wiki_url,
+        "license": p.license,
+        "mc_versions": p.mc_versions,
+        "updated": p.updated,
+        "created": p.created,
+    })
+}
+
 impl Backend {
     fn target_of(&self, id: &str) -> ApiResult<(Instance, Target)> {
         let inst = self.instance_get(id)?;
@@ -175,7 +207,21 @@ impl Backend {
             .map(hit_json)
             .collect();
         let disabled: Vec<&str> = if mods.curseforge_enabled() { vec![] } else { vec!["curseforge"] };
-        Ok(json!({"hits": hits, "total": page.total, "sources_disabled": disabled}))
+        // Every source is asked for the same offset..offset+limit, so the biggest single
+        // source decides how many pages there are (CurseForge stops at 10 000 results).
+        let limit = page.limit.max(1) as u64;
+        let pages = page.max_source_total.min(10_000).div_ceil(limit);
+        Ok(json!({
+            "hits": hits, "total": page.total, "sources_disabled": disabled,
+            "offset": page.offset, "limit": page.limit, "pages": pages,
+        }))
+    }
+
+    /// Project details for the mod detail view (description, gallery, links).
+    pub async fn mods_project(&self, source: &str, project_id: &str) -> ApiResult<Value> {
+        let src = parse_source(source)?;
+        let p = self.mods().project(src, project_id).await?;
+        Ok(project_json(&p))
     }
 
     pub async fn mods_resolve(&self, instance_id: &str, project: UiProject) -> ApiResult<Value> {
@@ -738,5 +784,25 @@ mod tests {
         assert_eq!(v["loaders"], json!(["fabric", "quilt"]));
         assert_eq!(v["categories"], json!(["optimization"]));
         assert_eq!(v["sources"][0], json!({"source": "modrinth", "project_id": "AANobbMI", "url": "https://modrinth.com/mod/sodium"}));
+    }
+
+    #[test]
+    fn project_mapping() {
+        let p: cb_mods::Project = serde_json::from_value(json!({
+            "source": "modrinth", "id": "mOgUt4GM", "slug": "modmenu", "title": "Mod Menu", "description": "list",
+            "body": "# Mod Menu", "body_format": "markdown", "author": "Prospector",
+            "icon_url": "https://cdn.modrinth.com/data/mOgUt4GM/icon.png", "downloads": 9, "follows": 2,
+            "categories": ["fabric", "library", "quilt"], "kind": "mod",
+            "gallery": [{"url": "https://cdn.modrinth.com/data/mOgUt4GM/images/a.png", "title": "Liste", "description": null}],
+            "url": "https://modrinth.com/mod/modmenu", "source_url": null, "issues_url": null, "wiki_url": null,
+            "license": "MIT", "mc_versions": ["1.21.4"], "loaders": ["fabric"], "updated": "2026-01-01T00:00:00Z", "created": "2020-01-01T00:00:00Z"
+        }))
+        .unwrap();
+        let v = project_json(&p);
+        assert_eq!(v["loaders"], json!(["fabric", "quilt"]));
+        assert_eq!(v["categories"], json!(["library"]));
+        assert_eq!(v["body_format"], "markdown");
+        assert_eq!(v["gallery"][0]["title"], "Liste");
+        assert_eq!(v["icon_url"], "https://cdn.modrinth.com/data/mOgUt4GM/icon.png");
     }
 }

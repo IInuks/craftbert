@@ -273,6 +273,10 @@ pub struct SearchPage {
     pub hits: Vec<Hit>,
     /// Sum of totals of all sources (duplicates counted twice).
     pub total: u64,
+    /// Largest total of a single source: pages = ceil(max_source_total / limit),
+    /// because every source is asked for the same `offset..offset+limit`.
+    #[serde(default)]
+    pub max_source_total: u64,
     pub offset: u32,
     pub limit: u32,
     /// Sources that failed (name + message); the page still holds the others' hits.
@@ -281,7 +285,11 @@ pub struct SearchPage {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GalleryImage {
+    /// Display-size image (Modrinth: compressed copy).
     pub url: String,
+    /// Original upload when the source has a separate one (Modrinth `raw_url`).
+    #[serde(default)]
+    pub full_url: Option<String>,
     pub title: Option<String>,
     pub description: Option<String>,
 }
