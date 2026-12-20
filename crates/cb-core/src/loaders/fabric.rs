@@ -24,7 +24,7 @@ struct LoaderInfo {
 }
 
 fn convert(entries: Vec<Entry>) -> Vec<LoaderVersion> {
-    entries
+    let mut out: Vec<LoaderVersion> = entries
         .into_iter()
         .map(|e| {
             let stable = e.loader.stable.unwrap_or_else(|| {
@@ -36,7 +36,10 @@ fn convert(entries: Vec<Entry>) -> Vec<LoaderVersion> {
                 stable,
             }
         })
-        .collect()
+        .collect();
+    // Quilt's meta is not sorted; sort newest first for both.
+    out.sort_by(|a, b| util::compare_versions(&b.version, &a.version));
+    out
 }
 
 pub async fn fabric_versions(mc: &str) -> Result<Vec<LoaderVersion>> {

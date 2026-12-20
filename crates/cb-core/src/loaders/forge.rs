@@ -49,7 +49,7 @@ pub async fn forge_versions(mc: &str) -> Result<Vec<LoaderVersion>> {
                 .collect()
         })
         .unwrap_or_default();
-    out.reverse();
+    out.sort_by(|a, b| util::compare_versions(&b.version, &a.version));
     if rec.is_none() {
         // No recommended build: treat the newest as stable.
         if let Some(f) = out.first_mut() {
@@ -91,7 +91,7 @@ pub async fn neoforge_versions(mc: &str) -> Result<Vec<LoaderVersion>> {
             version: v,
         })
         .collect();
-    out.reverse();
+    out.sort_by(|a, b| util::compare_versions(&b.version, &a.version));
     Ok(out)
 }
 

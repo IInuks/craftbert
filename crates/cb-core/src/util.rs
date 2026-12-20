@@ -129,9 +129,51 @@ pub fn slugify(name: &str) -> String {
     }
 }
 
+/// Compare loose version strings (`0.20.0-beta.9` < `0.20.0` < `0.24.0`).
+/// Numeric parts compare numerically; a pre-release suffix sorts before the release.
+pub fn compare_versions(a: &str, b: &str) -> std::cmp::Ordering {
+    fn split(v: &str) -> (Vec<u64>, Option<&str>) {
+        let (main, pre) = match v.find(['-', '+']) {
+            Some(i) if v.as_bytes()[i] == b'-' => (&v[..i], Some(&v[i + 1..])),
+            Some(i) => (&v[..i], None),
+            None => (v, None),
+        };
+        (main.split('.').map(|p| p.parse().unwrap_or(0)).collect(), pre)
+    }
+    let (am, ap) = split(a);
+    let (bm, bp) = split(b);
+    let len = am.len().max(bm.len());
+    for i in 0..len {
+        let o = am.get(i).unwrap_or(&0).cmp(bm.get(i).unwrap_or(&0));
+        if o != std::cmp::Ordering::Equal {
+            return o;
+        }
+    }
+    match (ap, bp) {
+        (None, None) => std::cmp::Ordering::Equal,
+        (None, Some(_)) => std::cmp::Ordering::Greater,
+        (Some(_), None) => std::cmp::Ordering::Less,
+        (Some(x), Some(y)) => {
+            let nx: Vec<u64> = x.split(|c: char| !c.is_ascii_digit()).filter_map(|p| p.parse().ok()).collect();
+            let ny: Vec<u64> = y.split(|c: char| !c.is_ascii_digit()).filter_map(|p| p.parse().ok()).collect();
+            nx.cmp(&ny).then_with(|| x.cmp(y))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn version_order() {
+        use std::cmp::Ordering::*;
+        assert_eq!(compare_versions("0.20.0-beta.9", "0.24.0"), Less);
+        assert_eq!(compare_versions("0.20.0-beta.9", "0.20.0-beta.10"), Less);
+        assert_eq!(compare_versions("0.20.0", "0.20.0-beta.10"), Greater);
+        assert_eq!(compare_versions("0.16.10", "0.16.9"), Greater);
+        assert_eq!(compare_versions("1.0", "1.0.0"), Equal);
+    }
 
     #[test]
     fn slug() {
